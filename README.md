@@ -26,8 +26,8 @@ O Windows pode avisar na primeira vez, porque o `.exe` não tem assinatura digit
 | Opção | Placas | Multiplicador |
 |---|---|---|
 | **MFG Super Motion** (recomendado): DLSS Frame Generation liberado pelo dlssg_sm86 | NVIDIA RTX 20 e 30 | 2x a 6x (3x recomendado) |
+| &nbsp;&nbsp;Estilo *Fluidez alta, com imagem mais limpa* (recomendado) | Preset A (modelo completo), imagem mais definida | |
 | &nbsp;&nbsp;Estilo *Fluidez Máxima* | Preset C (FG Lite), movimento mais liso | |
-| &nbsp;&nbsp;Estilo *Fluidez alta, com imagem mais limpa* | Preset A (modelo completo) | |
 | **DLSS FG nativo**: Streamline da NVIDIA, sem mod | RTX 40 e 50 | RTX 50 até 6x, RTX 40 2x |
 | **MVFG**: gerador do próprio Larp | qualquer placa | até 6x |
 | **FSR 3 FG** | qualquer placa (AMD incluída) | 2x |

@@ -9,7 +9,7 @@ $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
 
-$state = @{ console = 'S'; mode = 'dlss'; mult = '3x'; preset = 'C' }
+$state = @{ console = 'S'; mode = 'dlss'; mult = '3x'; preset = 'A' }
 if (Test-Path $stateFile) {
     try { (Get-Content $stateFile -Raw | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $state[$_.Name] = $_.Value } } catch {}
 }
@@ -160,7 +160,7 @@ if (Test-Path $stateFile) {
               </RadioButton>
               <RadioButton x:Name="PresetA" GroupName="preset" Style="{StaticResource CardOption}" Margin="0,0,0,10">
                 <StackPanel>
-                  <TextBlock Style="{StaticResource Title}" Text="Fluidez alta, com imagem mais limpa"/>
+                  <WrapPanel><TextBlock Style="{StaticResource Title}" Text="Fluidez alta, com imagem mais limpa" Margin="0,0,8,0"/><Border Background="#FF2E88" CornerRadius="6" Padding="6,1" VerticalAlignment="Center" Margin="0,2,0,0"><TextBlock Text="RECOMENDADO" FontSize="9.5" FontWeight="Bold" Foreground="#0B0B0F"/></Border></WrapPanel>
                   <TextBlock Style="{StaticResource Hint}" Text="Modelo completo: fios, bordas e o personagem mais definidos, com movimento um pouco menos suave."/>
                 </StackPanel>
               </RadioButton>
