@@ -46,6 +46,8 @@ DICAS
   - Mudou a resolucao no jogo? Feche e abra de novo para valer.
   - Mexeu no settings.ini com o jogo aberto? Feche sem apertar F10, senao o jogo grava por cima.
   - 16 GB de RAM: feche navegador e outros programas pesados antes de jogar.
+  - Compilacao de shaders: o StivenLarp usa 4 threads (bin\launch.ps1, LARP_PRELOAD_THREADS), como o Larp
+    original. Se faltar RAM enquanto compila (engasgo forte, audio picotando), troque para 2.
 
 CREDITOS
   Larp (LarpCity) - o projeto original, codigo aberto (GPL-3.0-or-later): https://github.com/larpcity/larp

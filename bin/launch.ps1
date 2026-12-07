@@ -57,7 +57,7 @@ $env:LARP_DLSS_PRESET = 'K'   # DLSS K. Etapa 11: E -> K (E deu menos fluidez). 
 # ETAPA 1 (2026-12-07, docs larpcity/larp): menos engasgos. Para voltar, apague estas 3 linhas.
 $env:LARP_PIPELINE_WAIT_MS = '8'   # espera ate 8 ms por quadro pelos shaders novos (engasgo dirigindo)
 # $env:LARP_KEEP_WORLD_LOAD = '1'    # ETAPA 13: desligado, segurava shaders extras na RAM (16 GB ficava sem RAM livre)
-$env:LARP_PRELOAD_THREADS = '2'      # ETAPA 13: menos threads compilando shaders = menos RAM (o log mostrava 4)
+$env:LARP_PRELOAD_THREADS = '4'      # ETAPA 30/31: 4 threads compilando shaders, como o larp original (mais rapido; usa mais RAM ao compilar). Faltou RAM? Use '2'.
 $env:LARP_SKIP_INTRO = '1'         # pula o filme de abertura
 # ETAPA 2: resolucao interna fina. 0.5 = performance (atual). Tire o # e teste 0.45 (mais FPS) ou 0.55 (mais nitido).
 # $env:LARP_UPSCALER_SCALE = '0.5'

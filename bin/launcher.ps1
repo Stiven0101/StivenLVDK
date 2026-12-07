@@ -8,7 +8,7 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '1.4'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$appVersion  = '1.5'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
 $releasesUrl = 'https://github.com/Stiven0101/StivenLarpVI/releases/latest'
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '3x'; preset = 'A' }
