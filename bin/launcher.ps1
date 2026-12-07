@@ -8,6 +8,8 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
+$appVersion  = '1.3'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$releasesUrl = 'https://github.com/Stiven0101/StivenLarpVI/releases/latest'
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '3x'; preset = 'A' }
 if (Test-Path $stateFile) {
@@ -239,7 +241,22 @@ if (Test-Path $stateFile) {
       </Grid.ColumnDefinitions>
       <Button x:Name="BtnRestore" Grid.Column="0" Style="{StaticResource Btn}" Content="Restaurar padrão" Margin="0,0,10,0"/>
       <Button x:Name="BtnFolder" Grid.Column="1" Style="{StaticResource Btn}" Content="Abrir pasta"/>
-      <TextBlock x:Name="Status" Grid.Column="2" Style="{StaticResource Hint}" VerticalAlignment="Center" Margin="16,0" TextWrapping="Wrap"/>
+      <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0">
+        <Button x:Name="UpdateBox" Cursor="Hand" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,0,0,4">
+          <Button.Template>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="b" Background="#24121C" BorderBrush="#FF2E88" BorderThickness="1.5" CornerRadius="10" Padding="12,7">
+                <StackPanel>
+                  <TextBlock Text="{TemplateBinding Tag}" Foreground="#FF8CC2" FontWeight="Bold" FontSize="13"/>
+                  <TextBlock Text="Clique para baixar a atualização no GitHub" Foreground="#A3A3B5" FontSize="11.5"/>
+                </StackPanel>
+              </Border>
+              <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#3A1A2C"/></Trigger></ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Button.Template>
+        </Button>
+        <TextBlock x:Name="Status" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+      </StackPanel>
       <Button x:Name="BtnPlay" Grid.Column="3" Cursor="Hand">
         <Button.Template>
           <ControlTemplate TargetType="Button">
@@ -264,7 +281,7 @@ if (Test-Path $stateFile) {
     <Border Grid.Row="3" BorderBrush="#2A2A36" BorderThickness="0,1,0,0" Margin="0,14,0,0" Padding="0,10,0,0">
       <StackPanel>
         <TextBlock FontSize="11.5" Foreground="#A3A3B5" TextWrapping="Wrap">
-          <Run Text="StivenLarp" Foreground="#FF8CC2" FontWeight="Bold"/><Run Text=" é um fork do Larp, adaptado para placas RTX 3000 (com o MFG Super Motion) e AMD (MVFG e FSR 3 FG)."/>
+          <Run Text="StivenLarp" Foreground="#FF8CC2" FontWeight="Bold"/><Run x:Name="VerRun" Text="" Foreground="#FF8CC2"/><Run Text=" é um fork do Larp, adaptado para placas RTX 3000 (com o MFG Super Motion) e AMD (MVFG e FSR 3 FG)."/>
         </TextBlock>
         <TextBlock FontSize="11" Foreground="#7C7C8E" TextWrapping="Wrap" Margin="0,3,0,0">
           <Run Text="Créditos: Larp, o projeto original, GPL-3.0: "/><Hyperlink NavigateUri="https://github.com/gamingwithhomie/larp" Foreground="#FF8CC2">github.com/gamingwithhomie/larp</Hyperlink><Run Text="  ·  MFG Super Motion (dlssg_sm86) por sdli1995 (MIT)  ·  NVIDIA Streamline/DLSS."/>
@@ -299,7 +316,7 @@ if (Test-Path $stateFile) {
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $ui = @{}
 'ModeDlss','ModeNative','NativeHint','ModeMvfg','ModeFsr','PresetBox','PresetC','PresetA','MultPanel','MultHint','ConS','ConX',
-'BtnRestore','BtnFolder','BtnPlay','Status','GameDirText','BtnGameDir','Welcome','BtnWelcome','WelcomeStatus' |
+'BtnRestore','BtnFolder','BtnPlay','Status','UpdateBox','GameDirText','BtnGameDir','Welcome','BtnWelcome','WelcomeStatus' |
     ForEach-Object { $ui[$_] = $win.FindName($_) }
 
 # logo e icone (bin\assets). Sem os arquivos, o launcher abre igual, so sem a imagem.
@@ -476,6 +493,40 @@ $ui.BtnRestore.Add_Click({
 })
 
 $ui.BtnFolder.Add_Click({ Start-Process explorer.exe $here })
+
+# --- versao e aviso de versao nova (ETAPA 28) ---
+$win.FindName('VerRun').Text = " v$appVersion"
+function Test-Newer([string]$tag) { try { [version]($tag.Trim().TrimStart('v', 'V')) -gt [version]$appVersion } catch { $false } }
+function Show-Update([string]$tag) {
+    $ui.UpdateBox.Tag = "Nova versão $tag disponível!"
+
+    $ui.UpdateBox.Visibility = 'Visible'
+}
+$ui.UpdateBox.Add_Click({ Start-Process $releasesUrl })
+if ($env:STIVENLARP_LAUNCHER_FAKE_LATEST) {
+    # so para teste: finge que esta e a ultima versao no GitHub
+    if (Test-Newer $env:STIVENLARP_LAUNCHER_FAKE_LATEST) { Show-Update $env:STIVENLARP_LAUNCHER_FAKE_LATEST }
+} elseif (-not $env:STIVENLARP_LAUNCHER_SNAPSHOT) {
+    # pergunta ao GitHub a ultima Release sem travar a janela; sem internet, nao mostra nada
+    $updPs = [powershell]::Create().AddScript({
+        try {
+            [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+            (Invoke-RestMethod 'https://api.github.com/repos/Stiven0101/StivenLarpVI/releases/latest' `
+                -Headers @{ 'User-Agent' = 'StivenLarp-Launcher' } -TimeoutSec 8).tag_name
+        } catch { $null }
+    })
+    $updAsync = $updPs.BeginInvoke()
+    $updTimer = New-Object Windows.Threading.DispatcherTimer
+    $updTimer.Interval = [TimeSpan]::FromMilliseconds(400)
+    $updTimer.Add_Tick({
+        if (-not $updAsync.IsCompleted) { return }
+        $updTimer.Stop()
+        try { $tag = @($updPs.EndInvoke($updAsync))[0]; if ($tag -and (Test-Newer "$tag")) { Show-Update "$tag" } } catch {}
+        $updPs.Dispose()
+    })
+    $updTimer.Start()
+}
+
 
 if ($env:STIVENLARP_LAUNCHER_SNAPSHOT) {
     # so para conferir o visual: desenha a janela num PNG e sai, sem abrir nada

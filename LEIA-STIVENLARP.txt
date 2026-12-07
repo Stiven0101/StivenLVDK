@@ -31,6 +31,8 @@ OUTROS ARQUIVOS
                                    configuracoes velhas). Pode apagar se nao for voltar a eles.
 
 ATUALIZAR
+  O launcher confere no GitHub, ao abrir, se saiu versao nova, e mostra um aviso rosa ao lado do JOGAR.
+  Clique nele para abrir a pagina de download.
   Baixe o StivenLarp-update-vX.Y.zip em https://github.com/Stiven0101/StivenLarpVI/releases/latest,
   feche o jogo e o launcher, e copie o conteudo da pasta de dentro do zip para dentro da sua pasta
   StivenLarp, substituindo os arquivos. Seus saves, o cache e a pasta do jogo continuam.
