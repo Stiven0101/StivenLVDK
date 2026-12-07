@@ -435,6 +435,17 @@ $ui.BtnPlay.Add_Click({
         }
         if (-not (Get-GameDir)) { Show-GameDir; return }
         $mode = Get-Mode; $mult = Get-Mult
+        # ETAPA 27: o DLSS Frame Generation (MFG Super Motion e o nativo) exige o Agendamento de GPU do Windows
+        if ($mode -in 'dlss', 'native') {
+            $hags = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name HwSchMode -ErrorAction SilentlyContinue).HwSchMode
+            if ($hags -ne 2) {
+                $msg = "O ""Agendamento de GPU acelerado por hardware"" está desligado no Windows.`n`nSem ele a NVIDIA não liga o DLSS Frame Generation, e o MFG Super Motion não carrega.`n`nPara ligar: Configurações > Sistema > Vídeo > Gráficos, ative a opção e reinicie o PC.`n`nSim: abrir essas configurações agora.`nNão: jogar assim mesmo."
+                if ([Windows.MessageBox]::Show($msg, 'StivenLarp', 'YesNo', 'Warning') -eq 'Yes') {
+                    Start-Process 'ms-settings:display-advancedgraphics'
+                    return
+                }
+            }
+        }
         $preset = if ($ui.PresetA.IsChecked) { 'A' } else { 'C' }
         $console = if ($ui.ConX.IsChecked) { 'X' } else { 'S' }
 

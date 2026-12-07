@@ -23,6 +23,14 @@ Baixe o `.zip` em **[Releases](../../releases)**. É o pacote completo e pronto 
 3. Escolha o gerador de quadros, o multiplicador e Series S ou X, e clique em **JOGAR**.
 4. Na primeira abertura o jogo compila os shaders e cria a pasta `cache\`. Essa vez demora e engasga mais; depois fica normal.
 
+### Atualizar sem baixar tudo de novo
+
+Quem já tem uma versão anterior baixa só o **`StivenLarp-update-vX.Y.zip`** da Release (poucos KB), fecha o jogo e o launcher, e copia o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta StivenLarp, substituindo os arquivos. Saves, cache de shaders e a pasta do jogo continuam.
+
+### Se algo der errado
+
+O jogo grava `logs\play.log` a cada abertura. Mande esse arquivo para quem for te ajudar.
+
 O Windows pode avisar na primeira vez, porque o `.exe` não tem assinatura digital. Clique em *Mais informações* e depois em *Executar assim mesmo*.
 
 ## Geradores de quadros
@@ -41,7 +49,7 @@ O launcher detecta a placa e desativa o que ela não suporta. Numa AMD, por exem
 ## Requisitos
 
 - Windows 10 (2004 ou mais novo) ou Windows 11.
-- Para o MFG Super Motion: NVIDIA RTX 20 ou 30, driver recente e *Agendamento de GPU acelerado por hardware* ligado (Configurações > Sistema > Vídeo > Gráficos).
+- Para o MFG Super Motion: NVIDIA RTX 20 ou 30, driver recente e **Agendamento de GPU acelerado por hardware ligado** (Configurações > Sistema > Vídeo > Gráficos, depois reinicie o PC). Sem ele a NVIDIA não liga o DLSS Frame Generation e o MFG Super Motion não carrega. O launcher avisa se estiver desligado.
 - 16 GB de RAM funcionam, mas ficam no limite: feche navegador e Discord antes de jogar.
 
 ## O que muda em relação ao Larp

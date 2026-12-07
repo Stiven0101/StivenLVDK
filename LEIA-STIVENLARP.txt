@@ -10,8 +10,11 @@ COMO JOGAR
 
 GERADORES DE QUADROS (no launcher)
   MFG Super Motion (RECOMENDADO) - DLSS Frame Generation liberado nas RTX 20/30 (dlssg_sm86).
-      Estilo "Fluidez Maxima"                     = Preset C (FG Lite, mais leve)
-      Estilo "Fluidez alta, com imagem mais limpa" = Preset A (modelo completo)
+      Estilo "Fluidez alta, com imagem mais limpa" = Preset A (modelo completo) - RECOMENDADO
+      Estilo "Fluidez Maxima"                     = Preset C (FG Lite, mais leve; bom para placas de 8 GB)
+      PRECISA do "Agendamento de GPU acelerado por hardware" ligado no Windows
+      (Configuracoes > Sistema > Video > Graficos) e reiniciar o PC. Sem ele o MFG Super Motion nao carrega.
+      O launcher avisa se estiver desligado.
   DLSS FG nativo - so RTX 40/50, sem mod (Streamline da NVIDIA). RTX 50 ate 6x, RTX 40 2x.
   MVFG           - gerador do proprio larp, qualquer placa, ate 6x.
   FSR 3 FG       - AMD/qualquer placa, 2x.
@@ -26,6 +29,14 @@ OUTROS ARQUIVOS
   backups\                         copias de antes de cada etapa.
   antigos\                         arquivos que nao se usam mais (modo DLSS Enabler, leia-me antigo,
                                    configuracoes velhas). Pode apagar se nao for voltar a eles.
+
+ATUALIZAR
+  Baixe o StivenLarp-update-vX.Y.zip em https://github.com/Stiven0101/StivenLarpVI/releases/latest,
+  feche o jogo e o launcher, e copie o conteudo da pasta de dentro do zip para dentro da sua pasta
+  StivenLarp, substituindo os arquivos. Seus saves, o cache e a pasta do jogo continuam.
+
+PROBLEMAS
+  O jogo grava logs\play.log a cada abertura: mande esse arquivo para quem for te ajudar.
 
 DICAS
   - Mudou a resolucao no jogo? Feche e abra de novo para valer.
