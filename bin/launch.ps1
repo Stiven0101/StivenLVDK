@@ -11,6 +11,16 @@ $ErrorActionPreference = 'Stop'
 $bin = $PSScriptRoot
 $here = Split-Path -Parent $bin
 
+# ETAPA 26: sem o larp.exe, quase sempre e o codigo-fonte do GitHub (Code > Download ZIP) no lugar do pacote da Release.
+if (-not (Test-Path (Join-Path $bin 'larp.exe'))) {
+    Write-Host ''
+    Write-Host '  Falta o bin\larp.exe: esta pasta e o codigo-fonte do StivenLarp, nao o pacote para jogar.' -ForegroundColor Yellow
+    Write-Host '  Baixe o StivenLarp-vX.Y.zip em Assets, nesta pagina, e use a pasta dele:' -ForegroundColor Yellow
+    Write-Host '  https://github.com/Stiven0101/StivenLarpVI/releases/latest' -ForegroundColor Cyan
+    Write-Host '  (o "Source code" e o botao Code > Download ZIP nao trazem o jogo pronto.)'
+    Write-Host ''
+    exit 1
+}
 $gameFile = Join-Path $here 'game-dir.txt'
 if (-not (Test-Path $gameFile)) { throw 'no game-dir.txt: run configure.cmd first' }
 $gameDir = (Get-Content $gameFile -TotalCount 1).Trim()

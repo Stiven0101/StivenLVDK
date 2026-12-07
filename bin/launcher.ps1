@@ -426,6 +426,13 @@ function Test-GameOpen { [bool](Get-Process larp -ErrorAction SilentlyContinue) 
 $ui.BtnPlay.Add_Click({
     try {
         if (Test-GameOpen) { $ui.Status.Text = 'O jogo já está aberto.'; return }
+        if (-not (Test-Path (Join-Path $bin 'larp.exe'))) {
+            # ETAPA 26: codigo-fonte do GitHub no lugar do pacote da Release
+            $url = 'https://github.com/Stiven0101/StivenLarpVI/releases/latest'
+            $msg = "Falta o bin\larp.exe: esta pasta é o código-fonte do StivenLarp, não o pacote para jogar.`n`nBaixe o StivenLarp-vX.Y.zip em Assets, na página de Releases, e use a pasta dele.`n`nAbrir a página de download agora?"
+            if ([Windows.MessageBox]::Show($msg, 'StivenLarp', 'YesNo', 'Warning') -eq 'Yes') { Start-Process $url }
+            return
+        }
         if (-not (Get-GameDir)) { Show-GameDir; return }
         $mode = Get-Mode; $mult = Get-Mult
         $preset = if ($ui.PresetA.IsChecked) { 'A' } else { 'C' }

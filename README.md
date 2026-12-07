@@ -2,6 +2,10 @@
 
 # StivenLarp
 
+> [!IMPORTANT]
+> **Para jogar, baixe o `StivenLarp-vX.Y.zip` em [Releases](https://github.com/Stiven0101/StivenLarpVI/releases/latest)**, na parte *Assets*.
+> O botão verde **Code → Download ZIP** e o *Source code* trazem só o código-fonte, **sem o `larp.exe` e as DLLs**, e o jogo não abre.
+
 **StivenLarp é um fork do [Larp](https://github.com/gamingwithhomie/larp), adaptado para placas RTX 3000 (com o MFG Super Motion) e AMD (MVFG e FSR 3 FG).**
 
 Traz um launcher próprio, em preto e rosa, onde você escolhe o gerador de quadros, o multiplicador e o console antes de jogar, e configurações já ajustadas para rodar liso em placas intermediárias.
