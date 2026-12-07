@@ -8,7 +8,7 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '1.5'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$appVersion  = '1.6'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
 $releasesUrl = 'https://github.com/Stiven0101/StivenLarpVI/releases/latest'
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '3x'; preset = 'A' }
@@ -440,6 +440,64 @@ function Set-IniValue([string]$path, [string]$key, [string]$value, [string]$sep)
 
 function Test-GameOpen { [bool](Get-Process larp -ErrorAction SilentlyContinue) }
 
+function Get-HagsState {
+    # ETAPA 32: pergunta ao driver (D3DKMT, WDDM 2.7) se o Agendamento de GPU esta ligado de verdade.
+    # So o registro (HwSchMode) dava falso "desligado" quando o valor nao existe (ligado por padrao no Windows 11).
+    # 'on' | 'off' | 'reboot' (ligado nas configuracoes, falta reiniciar) | 'unknown'
+    $reg = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name HwSchMode -ErrorAction SilentlyContinue).HwSchMode
+    $live = $null
+    try {
+        if (-not ('StivenHags' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class StivenHags {
+    [StructLayout(LayoutKind.Sequential)] struct ADAPTERINFO { public uint hAdapter; public uint LuidLow; public int LuidHigh; public uint NumOfSources; public int Precise; }
+    [StructLayout(LayoutKind.Sequential)] struct ENUM2 { public uint NumAdapters; public IntPtr pAdapters; }
+    [StructLayout(LayoutKind.Sequential)] struct QUERY { public uint hAdapter; public int Type; public IntPtr pData; public uint Size; }
+    [StructLayout(LayoutKind.Sequential)] struct CLOSE { public uint hAdapter; }
+    [DllImport("gdi32.dll")] static extern int D3DKMTEnumAdapters2(ref ENUM2 e);
+    [DllImport("gdi32.dll")] static extern int D3DKMTQueryAdapterInfo(ref QUERY q);
+    [DllImport("gdi32.dll")] static extern int D3DKMTCloseAdapter(ref CLOSE c);
+    // -1: nenhum adaptador respondeu; 0: suportado e desligado; 1: ligado
+    public static int Query() {
+        ENUM2 e = new ENUM2();
+        if (D3DKMTEnumAdapters2(ref e) != 0 || e.NumAdapters == 0) return -1;
+        int sz = Marshal.SizeOf(typeof(ADAPTERINFO));
+        e.pAdapters = Marshal.AllocHGlobal(sz * (int)e.NumAdapters);
+        int result = -1;
+        try {
+            if (D3DKMTEnumAdapters2(ref e) != 0) return -1;
+            IntPtr caps = Marshal.AllocHGlobal(4);
+            try {
+                for (int i = 0; i < e.NumAdapters; i++) {
+                    ADAPTERINFO a = (ADAPTERINFO)Marshal.PtrToStructure(new IntPtr(e.pAdapters.ToInt64() + i * sz), typeof(ADAPTERINFO));
+                    Marshal.WriteInt32(caps, 0);
+                    QUERY q = new QUERY(); q.hAdapter = a.hAdapter; q.Type = 70; q.pData = caps; q.Size = 4;   // KMTQAITYPE_WDDM_2_7_CAPS
+                    if (D3DKMTQueryAdapterInfo(ref q) == 0) {
+                        int v = Marshal.ReadInt32(caps);
+                        if ((v & 1) != 0) { if ((v & 2) != 0) result = 1; else if (result < 0) result = 0; }   // HwSchSupported, HwSchEnabled
+                    }
+                    CLOSE c = new CLOSE(); c.hAdapter = a.hAdapter; D3DKMTCloseAdapter(ref c);
+                }
+            } finally { Marshal.FreeHGlobal(caps); }
+        } finally { Marshal.FreeHGlobal(e.pAdapters); }
+        return result;
+    }
+}
+'@
+        }
+        $live = [StivenHags]::Query()
+    } catch { $live = $null }
+    if ($env:STIVENLARP_LAUNCHER_FAKE_HAGS) { return $env:STIVENLARP_LAUNCHER_FAKE_HAGS }   # so para testar os avisos
+    if ($live -eq 1) { return 'on' }
+    if ($live -eq 0) { if ($reg -eq 2) { return 'reboot' } else { return 'off' } }
+    # o driver nao respondeu: so o registro decide, e so 1 (desligado de proposito) conta como desligado
+    if ($reg -eq 2) { return 'on' }
+    if ($reg -eq 1) { return 'off' }
+    return 'unknown'
+}
+
 $ui.BtnPlay.Add_Click({
     try {
         if (Test-GameOpen) { $ui.Status.Text = 'O jogo já está aberto.'; return }
@@ -454,13 +512,17 @@ $ui.BtnPlay.Add_Click({
         $mode = Get-Mode; $mult = Get-Mult
         # ETAPA 27: o DLSS Frame Generation (MFG Super Motion e o nativo) exige o Agendamento de GPU do Windows
         if ($mode -in 'dlss', 'native') {
-            $hags = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' -Name HwSchMode -ErrorAction SilentlyContinue).HwSchMode
-            if ($hags -ne 2) {
+            # ETAPA 32: estado real pelo driver; o registro sozinho dava falso "desligado"
+            $hags = Get-HagsState
+            if ($hags -eq 'off') {
                 $msg = "O ""Agendamento de GPU acelerado por hardware"" está desligado no Windows.`n`nSem ele a NVIDIA não liga o DLSS Frame Generation, e o MFG Super Motion não carrega.`n`nPara ligar: Configurações > Sistema > Vídeo > Gráficos, ative a opção e reinicie o PC.`n`nSim: abrir essas configurações agora.`nNão: jogar assim mesmo."
                 if ([Windows.MessageBox]::Show($msg, 'StivenLarp', 'YesNo', 'Warning') -eq 'Yes') {
                     Start-Process 'ms-settings:display-advancedgraphics'
                     return
                 }
+            } elseif ($hags -eq 'reboot') {
+                $msg = "O ""Agendamento de GPU acelerado por hardware"" está ligado nas configurações, mas o Windows só aplica depois de reiniciar o PC.`n`nAté reiniciar, a NVIDIA não liga o DLSS Frame Generation, e o MFG Super Motion não carrega.`n`nSim: jogar assim mesmo.`nNão: voltar (reinicie o PC e abra de novo)."
+                if ([Windows.MessageBox]::Show($msg, 'StivenLarp', 'YesNo', 'Warning') -ne 'Yes') { return }
             }
         }
         $preset = if ($ui.PresetA.IsChecked) { 'A' } else { 'C' }
