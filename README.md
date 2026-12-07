@@ -6,7 +6,7 @@
 > **Para jogar, baixe o `StivenLarp-vX.Y.zip` em [Releases](https://github.com/Stiven0101/StivenLarpVI/releases/latest)**, na parte *Assets*.
 > O botão verde **Code → Download ZIP** e o *Source code* trazem só o código-fonte, **sem o `larp.exe` e as DLLs**, e o jogo não abre.
 
-**StivenLarp é um fork do [Larp](https://github.com/gamingwithhomie/larp), adaptado para placas RTX 3000 (com o MFG Super Motion) e AMD (MVFG e FSR 3 FG).**
+**StivenLarp é um fork do [Larp (LarpCity)](https://github.com/larpcity/larp), adaptado para placas RTX 3000 (com o MFG Super Motion) e AMD (MVFG e FSR 3 FG).**
 
 Traz um launcher próprio, em preto e rosa, onde você escolhe o gerador de quadros, o multiplicador e o console antes de jogar, e configurações já ajustadas para rodar liso em placas intermediárias.
 
@@ -21,7 +21,7 @@ Baixe o `.zip` em **[Releases](../../releases)**. É o pacote completo e pronto 
 1. Extraia o `.zip` em qualquer pasta.
 2. Abra **`StivenLarp Launcher.exe`**. Na primeira vez ele pede a pasta do jogo.
 3. Escolha o gerador de quadros, o multiplicador e Series S ou X, e clique em **JOGAR**.
-4. Na primeira abertura o jogo compila os shaders e cria a pasta `cache\`. Essa vez demora e engasga mais; depois fica normal.
+4. Na primeira abertura o jogo compila os shaders e cria a pasta `cache\`. Essa vez demora (cerca de 11 minutos numa RTX 3060, de 30 a 60 em PCs mais fracos) e engasga mais; depois fica normal. Atualizar para uma versão com `larp.exe` novo, como a v1.4, também refaz essa compilação uma vez.
 
 ### Atualizar sem baixar tudo de novo
 
@@ -57,12 +57,12 @@ O launcher detecta a placa e desativa o que ela não suporta. Numa AMD, por exem
 - Launcher gráfico (`bin/launcher.ps1`), aberto por `StivenLarp Launcher.exe` (fonte em `bin/assets/launcher-exe.cs`).
 - Modos de frame generation em `bin/launch.ps1`: `-Sm86` (MFG Super Motion), `-NativeFg` (Streamline nativo) e `-Mvfg`.
 - Configurações otimizadas em `data/7952987A/settings.ini` (1080p, upscaler em desempenho, LOD e grama 0.5, Reflex boost), com menos engasgos de shader e de RAM.
-- Título da janela "StivenLarp": o `larp.exe` da Release é o Larp 1.2.3 com o patch de `tools/patch_title.js` (`node tools/patch_title.js larp.exe`).
+- Título da janela "StivenLarp (LarpCity v1.2.4)": o `larp.exe` da Release é o do [LarpCity v1.2.4](https://github.com/larpcity/larp/releases/tag/v1.2.4) com o patch de `tools/patch_title.js` (`node tools/patch_title.js larp.exe`). Fora o título, é o mesmo exe.
 - "Restaurar padrão" no launcher, que volta as configurações do StivenLarp.
 
 ## Créditos
 
-- **Larp**, o projeto original, código aberto (GPL-3.0-or-later): <https://github.com/gamingwithhomie/larp>
+- **Larp (LarpCity)**, o projeto original, código aberto (GPL-3.0-or-later): <https://github.com/larpcity/larp>
 - **MFG Super Motion / dlssg_sm86**, de sdli1995, licença MIT (`bin/sm86/licencas/`).
 - **NVIDIA Streamline e DLSS**, da NVIDIA. **AMD FidelityFX (FSR)**, da AMD.
 

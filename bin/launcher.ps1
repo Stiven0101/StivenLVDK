@@ -8,7 +8,7 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '1.3'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$appVersion  = '1.4'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
 $releasesUrl = 'https://github.com/Stiven0101/StivenLarpVI/releases/latest'
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '3x'; preset = 'A' }
@@ -284,7 +284,7 @@ if (Test-Path $stateFile) {
           <Run Text="StivenLarp" Foreground="#FF8CC2" FontWeight="Bold"/><Run x:Name="VerRun" Text="" Foreground="#FF8CC2"/><Run Text=" é um fork do Larp, adaptado para placas RTX 3000 (com o MFG Super Motion) e AMD (MVFG e FSR 3 FG)."/>
         </TextBlock>
         <TextBlock FontSize="11" Foreground="#7C7C8E" TextWrapping="Wrap" Margin="0,3,0,0">
-          <Run Text="Créditos: Larp, o projeto original, GPL-3.0: "/><Hyperlink NavigateUri="https://github.com/gamingwithhomie/larp" Foreground="#FF8CC2">github.com/gamingwithhomie/larp</Hyperlink><Run Text="  ·  MFG Super Motion (dlssg_sm86) por sdli1995 (MIT)  ·  NVIDIA Streamline/DLSS."/>
+          <Run Text="Créditos: Larp (LarpCity), o projeto original, GPL-3.0: "/><Hyperlink NavigateUri="https://github.com/larpcity/larp" Foreground="#FF8CC2">github.com/larpcity/larp</Hyperlink><Run Text="  ·  MFG Super Motion (dlssg_sm86) por sdli1995 (MIT)  ·  NVIDIA Streamline/DLSS."/>
         </TextBlock>
       </StackPanel>
     </Border>

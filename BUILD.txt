@@ -1,6 +1,7 @@
-LARP v1.2.1 (UPDATE — Windows NVIDIA (main))
-Branch: main
-Commit: 2d63cd79f312485381d2c45364ac6eadfc1e4515
-Shader Cache Impact vs v1.2.0: PARTIAL/FULL (cache/shaders refreshes once ~40% faster via #1769; existing v1.2.0 D3D12 PSO blobs stay cached except the 12 reflection/probe shaders updated by #1691)
-larp.exe SHA-256: 62930E267083C96B2F5E7FFCAF282590182EDF7240EDDC066B4191CF161D8626
-Built UTC: 2026-12-07T01:12:19Z
+LarpCity v1.2.4 - Windows NVIDIA (FULL)
+Official LarpCity builds come only from https://github.com/larpcity/larp/releases (other "larp" builds, such as CNF builds and other forks, are separate projects).
+Branch: release/v1.2.4 (built from test/next-merge)
+Commit: 00af3db58c7dd218888584cac1f94c7232286f49
+Base: v1.2.3 (main eb85fe362f24b4c7379e20e68ad657e33910d0b6) + 47 reviewed pull requests
+Shader Cache Impact: FULL vs v1.2.3 (the first start rebuilds the shader cache once)
+larp.exe SHA-256: 81C91BD9CB52651537B29D1D1E05B83B15B553514357D7AD21EEED4DB2C8F897

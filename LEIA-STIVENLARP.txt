@@ -36,6 +36,8 @@ ATUALIZAR
   Baixe o StivenLarp-update-vX.Y.zip em https://github.com/Stiven0101/StivenLarpVI/releases/latest,
   feche o jogo e o launcher, e copie o conteudo da pasta de dentro do zip para dentro da sua pasta
   StivenLarp, substituindo os arquivos. Seus saves, o cache e a pasta do jogo continuam.
+  Na v1.4 o larp.exe mudou (LarpCity v1.2.4): a primeira abertura recompila todo o cache de shaders,
+  uma vez so. Leva alguns minutos, ou de 30 a 60 minutos em PCs mais fracos. Depois fica normal.
 
 PROBLEMAS
   O jogo grava logs\play.log a cada abertura: mande esse arquivo para quem for te ajudar.
@@ -46,6 +48,7 @@ DICAS
   - 16 GB de RAM: feche navegador e outros programas pesados antes de jogar.
 
 CREDITOS
-  Larp - o projeto original, codigo aberto (GPL-3.0-or-later): https://github.com/gamingwithhomie/larp
+  Larp (LarpCity) - o projeto original, codigo aberto (GPL-3.0-or-later): https://github.com/larpcity/larp
+                    O StivenLarp usa o larp.exe do LarpCity v1.2.4, so com o titulo da janela trocado.
   MFG Super Motion (dlssg_sm86) - sdli1995, licenca MIT (bin\sm86\licencas\).
   NVIDIA Streamline e DLSS - NVIDIA.
