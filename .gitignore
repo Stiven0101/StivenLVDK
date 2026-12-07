@@ -1,0 +1,12 @@
+# coisas de cada PC, nunca no repositorio
+cache/
+logs/
+data/*/saves/
+data/*/temp/
+data/*/storage/
+game-dir.txt
+bin/launcher.json
+bin/sm86/dlssg_sm86/logs/
+# binarios vao na Release
+*.dll
+*.exe

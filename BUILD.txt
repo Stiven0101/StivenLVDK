@@ -1,0 +1,6 @@
+LARP v1.2.1 (UPDATE — Windows NVIDIA (main))
+Branch: main
+Commit: 2d63cd79f312485381d2c45364ac6eadfc1e4515
+Shader Cache Impact vs v1.2.0: PARTIAL/FULL (cache/shaders refreshes once ~40% faster via #1769; existing v1.2.0 D3D12 PSO blobs stay cached except the 12 reflection/probe shaders updated by #1691)
+larp.exe SHA-256: 62930E267083C96B2F5E7FFCAF282590182EDF7240EDDC066B4191CF161D8626
+Built UTC: 2026-12-07T01:12:19Z

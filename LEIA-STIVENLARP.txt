@@ -1,0 +1,38 @@
+STIVENLARP - LEIA-ME
+====================
+
+StivenLarp e um fork do Larp, adaptado para placas RTX 3000 (com o MFG Super Motion) e AMD (MVFG e FSR 3 FG).
+
+COMO JOGAR
+  Abra "StivenLarp Launcher.exe" (ou o atalho StivenLarp na Area de Trabalho), escolha as opcoes
+  e clique em JOGAR. Na primeira vez o launcher pede a pasta do jogo (a que tem
+  game_scarlett_master.exe); da para trocar depois em "Trocar pasta".
+
+GERADORES DE QUADROS (no launcher)
+  MFG Super Motion (RECOMENDADO) - DLSS Frame Generation liberado nas RTX 20/30 (dlssg_sm86).
+      Estilo "Fluidez Maxima"                     = Preset C (FG Lite, mais leve)
+      Estilo "Fluidez alta, com imagem mais limpa" = Preset A (modelo completo)
+  DLSS FG nativo - so RTX 40/50, sem mod (Streamline da NVIDIA). RTX 50 ate 6x, RTX 40 2x.
+  MVFG           - gerador do proprio larp, qualquer placa, ate 6x.
+  FSR 3 FG       - AMD/qualquer placa, 2x.
+  Console: Series S (mais leve) ou Series X.
+
+OUTROS ARQUIVOS
+  restaurar-padrao-stivenlarp.cmd  volta as configuracoes salvas em padrao-stivenlarp\ (feche o jogo antes).
+  series-s-mvfg6x.cmd / series-x-mvfg6x.cmd  abrem direto com MVFG, sem o launcher.
+  configure.cmd                    escolhe a pasta do jogo pelo modo antigo (o launcher ja faz isso).
+  options.ini                      limite de FPS e orcamento de streaming.
+  HISTORICO-MUDANCAS.txt           todas as mudancas, uma por etapa, e como desfazer cada uma.
+  backups\                         copias de antes de cada etapa.
+  antigos\                         arquivos que nao se usam mais (modo DLSS Enabler, leia-me antigo,
+                                   configuracoes velhas). Pode apagar se nao for voltar a eles.
+
+DICAS
+  - Mudou a resolucao no jogo? Feche e abra de novo para valer.
+  - Mexeu no settings.ini com o jogo aberto? Feche sem apertar F10, senao o jogo grava por cima.
+  - 16 GB de RAM: feche navegador e outros programas pesados antes de jogar.
+
+CREDITOS
+  Larp - o projeto original, codigo aberto (GPL-3.0-or-later): https://github.com/gamingwithhomie/larp
+  MFG Super Motion (dlssg_sm86) - sdli1995, licenca MIT (bin\sm86\licencas\).
+  NVIDIA Streamline e DLSS - NVIDIA.
