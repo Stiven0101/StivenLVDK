@@ -10,6 +10,9 @@
 
 Feito para RTX séries 2000/3000/4000/5000. Traz um launcher próprio, em preto e rosa, onde você escolhe o gerador de quadros, o multiplicador e o console, e ajusta todas as opções gráficas antes de jogar.
 
+> [!WARNING]
+> **Só para placas NVIDIA RTX. Placas AMD não são suportadas.** O núcleo (VODKA) é feito só para NVIDIA, e nas AMD o jogo costuma crashar ao compilar os shaders, com qualquer gerador de quadros. Para AMD, o VODKA recomenda a [versão do LarpCity para AMD](https://github.com/larpcity/larp/releases).
+
 > **Não inclui arquivos do jogo.** Você precisa da sua própria pasta do jogo (a que tem `game_scarlett_master.exe`).
 
 ## Como jogar
@@ -49,7 +52,7 @@ O Windows pode avisar na primeira vez, porque o `.exe` não tem assinatura digit
 | &nbsp;&nbsp;Estilo *Fluidez alta, imagem mais limpa* (recomendado) | Preset A (modelo completo) | |
 | &nbsp;&nbsp;Estilo *Fluidez Máxima* | Preset C (FG Lite), movimento mais liso | |
 | **DLSS FG nativo**: o Frame Generation da própria placa, sem mods. A melhor opção para quem tem RTX 40/50 | RTX 40 e 50 | RTX 50 até 4x, RTX 40 2x |
-| **FSR 3 FG** | RTX 20 a 50 (o gerador da AMD) | 2x |
+| **FSR 3 FG** | NVIDIA RTX 20 a 50 (a tecnologia é da AMD, mas placas AMD não são suportadas) | 2x |
 
 O launcher detecta a placa e desativa o que ela não suporta.
 
