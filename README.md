@@ -31,6 +31,10 @@ Baixe o **`StivenLVDK-update-vX.Y.zip`**, feche o jogo e o launcher, e copie o c
 
 A v2.0 troca o núcleo (sai o `larp.exe`, entra o `vodka.exe`). Baixe o **`StivenLVDK-update-v2.0.zip`** da [Release v2.0](https://github.com/Stiven0101/StivenLVDK/releases/tag/v2.0) e siga o `COMO-ATUALIZAR.txt` que vem dentro dele: ele lista o que apagar da versão antiga antes de copiar os arquivos novos. Saves e configurações continuam. Ou baixe o pacote completo numa pasta nova e copie para ela a sua pasta `data\` e o `game-dir.txt`.
 
+### Saves
+
+Na aba **Jogar** do launcher, o bloco **SAVES** mostra seus jogos salvos, abre a pasta do savegame e importa o save de outra pasta do StivenLVDK, StivenLarp, Larp ou VODKA. O save atual vira backup em `data\7952987A\saves-backup` antes da troca.
+
 ### Se algo der errado
 
 O jogo grava logs na pasta `logs\` a cada abertura. Mande essa pasta para quem for te ajudar.

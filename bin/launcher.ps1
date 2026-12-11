@@ -8,7 +8,7 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '2.3'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$appVersion  = '2.4'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
 $releasesUrl = 'https://github.com/Stiven0101/StivenLVDK/releases/latest'
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '4x'; preset = 'A' }
@@ -332,6 +332,22 @@ if (Test-Path $stateFile) {
                 <TextBlock x:Name="GameDirText" FontSize="13" Foreground="#F2F2F5" TextTrimming="CharacterEllipsis"/>
               </StackPanel>
               <Button x:Name="BtnGameDir" Grid.Column="1" Style="{StaticResource Btn}" Content="Trocar pasta" VerticalAlignment="Center" FontSize="12.5"/>
+            </Grid>
+          </Border>
+
+          <!-- ETAPA 70: saves (abrir a pasta e importar de outra instalacao) -->
+          <Border Style="{StaticResource Panel}" Padding="18,14,14,14">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Style="{StaticResource Section}" Margin="0,0,0,4" Text="SAVES"/>
+                <TextBlock x:Name="SaveText" FontSize="13" Foreground="#F2F2F5" TextWrapping="Wrap"/>
+                <TextBlock Style="{StaticResource Hint}" FontSize="12" Text="Importar traz o save de outra pasta do StivenLVDK, StivenLarp, Larp ou VODKA. O save atual vira backup antes."/>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="BtnSaveOpen" Style="{StaticResource Btn}" Content="Abrir pasta" FontSize="12.5" Margin="0,0,8,0"/>
+                <Button x:Name="BtnSaveImport" Style="{StaticResource Btn}" FontSize="12.5"><TextBlock Text="Importar save" FontWeight="SemiBold" Foreground="#FF8CC2"/></Button>
+              </StackPanel>
             </Grid>
           </Border>
 
@@ -1043,6 +1059,81 @@ $ui.BtnRestore.Add_Click({
 })
 
 $ui.BtnFolder.Add_Click({ Start-Process explorer.exe $here })
+
+# --- ETAPA 70: saves. O jogo guarda em data\7952987A\saves\<usuario>\<perfil>\ (SARCnnnn = jogos salvos).
+$saveRoot = Join-Path $here 'data\7952987A\saves'
+function Get-SaveProfiles([string]$root) {
+    # perfis = pastas que tem SARC* ou Player* dentro (o perfil do jogo, ex.: 00000000-...-00007952987a)
+    if (-not (Test-Path $root)) { return @() }
+    @(Get-ChildItem $root -Directory -Recurse -Depth 6 -ErrorAction SilentlyContinue | Where-Object {
+        @(Get-ChildItem $_.FullName -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'SARC*' -or $_.Name -like 'Player~*' }).Count -gt 0 })
+}
+function Get-SaveSummary([string]$root) {
+    $p = @(Get-SaveProfiles $root)
+    if ($p.Count -eq 0) { return @{ Count = 0; Last = $null } }
+    $slots = @($p | ForEach-Object { Get-ChildItem $_.FullName -Directory -Filter 'SARC*' -ErrorAction SilentlyContinue })
+    $last = $slots | ForEach-Object { Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    @{ Count = $slots.Count; Last = $(if ($last) { $last.LastWriteTime } else { $null }) }
+}
+function Show-Saves {
+    $s = Get-SaveSummary $saveRoot
+    $win.FindName('SaveText').Text = $(if ($s.Count -eq 0) { 'Nenhum jogo salvo ainda.' }
+        else { '{0} jogo(s) salvo(s), o último em {1:dd/MM/yyyy HH:mm}.' -f $s.Count, $s.Last })
+}
+function Find-SaveSource([string]$pick) {
+    # aceita a pasta da outra instalacao, a data, a 7952987A, a saves ou o proprio perfil
+    $cand = @(Get-SaveProfiles $pick)
+    if ((Get-ChildItem $pick -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'SARC*' -or $_.Name -like 'Player~*' })) { $cand = @(Get-Item $pick) + $cand }
+    $mine = (Resolve-Path $saveRoot -ErrorAction SilentlyContinue).Path
+    $cand = @($cand | Where-Object { -not ($mine -and $_.FullName.StartsWith($mine, [StringComparison]::OrdinalIgnoreCase)) } | Where-Object { $_.FullName -notmatch '\\saves-backup\\' })
+    $cand | Sort-Object { (Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime } -Descending | Select-Object -First 1
+}
+function Import-Save {
+    if (Test-GameOpen) { $ui.Status.Text = 'Feche o jogo antes de importar o save.'; return }
+    $src = $null
+    # o Larp e o VODKA, abertos sem launcher, guardam em %LOCALAPPDATA%\larp\data
+    $def = Join-Path $env:LOCALAPPDATA 'larp\data\7952987A\saves'
+    $found = Find-SaveSource $def
+    if ($found) {
+        $a = [Windows.MessageBox]::Show("Achei um save do Larp/VODKA em:`n$($found.FullName)`n`nImportar este? (Não = escolher outra pasta)", 'StivenLVDK', 'YesNoCancel', 'Question')
+        if ($a -eq 'Cancel') { return }; if ($a -eq 'Yes') { $src = $found }
+    }
+    if (-not $src) {
+        Add-Type -AssemblyName System.Windows.Forms
+        $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+        $dlg.Description = 'Escolha a pasta da outra instalação (StivenLVDK, StivenLarp, Larp ou VODKA) ou a pasta saves dela'
+        $dlg.ShowNewFolderButton = $false
+        if ($dlg.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+        $src = Find-SaveSource $dlg.SelectedPath
+        if (-not $src) { [void][Windows.MessageBox]::Show("Não achei nenhum save em:`n$($dlg.SelectedPath)`n`nEscolha a pasta da outra instalação: a que tem data\7952987A\saves.", 'StivenLVDK', 'OK', 'Warning'); return }
+    }
+    $s = Get-SaveSummary $src.FullName
+    $msg = "Importar o save de:`n$($src.FullName)`n`n{0} jogo(s) salvo(s), o último em {1:dd/MM/yyyy HH:mm}.`n`nO save atual será guardado em data\7952987A\saves-backup antes, e o importado entra no lugar dele." -f $s.Count, $s.Last
+    if ([Windows.MessageBox]::Show($msg, 'StivenLVDK', 'YesNo', 'Question') -ne 'Yes') { return }
+    try {
+        $dest = @(Get-SaveProfiles $saveRoot) | Select-Object -First 1
+        if ($dest) {
+            $bk = Join-Path $here ('data\7952987A\saves-backup\' + (Get-Date -Format 'yyyy-MM-dd_HH-mm-ss'))
+            New-Item -ItemType Directory -Force $bk | Out-Null
+            Copy-Item $saveRoot $bk -Recurse -Force -ErrorAction Stop
+            $destPath = $dest.FullName
+            Remove-Item $destPath -Recurse -Force -ErrorAction Stop
+        } else {
+            # sem save ainda: usa o mesmo caminho relativo da origem (usuario\perfil)
+            $destPath = Join-Path $saveRoot ((Split-Path (Split-Path $src.FullName -Parent) -Leaf) + '\' + $src.Name)
+        }
+        New-Item -ItemType Directory -Force $destPath | Out-Null
+        Copy-Item (Join-Path $src.FullName '*') $destPath -Recurse -Force -ErrorAction Stop
+        Show-Saves; $ui.Status.Text = 'Save importado. O anterior ficou em saves-backup.'
+    } catch { [void][Windows.MessageBox]::Show("Não deu para importar: $($_.Exception.Message)`nO backup do save atual está em data\7952987A\saves-backup.", 'StivenLVDK', 'OK', 'Error') }
+}
+$win.FindName('BtnSaveOpen').Add_Click({
+    New-Item -ItemType Directory -Force $saveRoot | Out-Null
+    $p = @(Get-SaveProfiles $saveRoot) | Select-Object -First 1
+    Start-Process explorer.exe $(if ($p) { $p.FullName } else { $saveRoot })
+})
+$win.FindName('BtnSaveImport').Add_Click({ Import-Save })
+Show-Saves
 
 # --- versao e aviso de versao nova (ETAPA 28) ---
 $win.FindName('VerRun').Text = " v$appVersion"
