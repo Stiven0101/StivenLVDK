@@ -8,7 +8,7 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '2.0'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$appVersion  = '2.1'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
 $releasesUrl = 'https://github.com/Stiven0101/StivenLarpVI/releases/latest'
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '4x'; preset = 'A' }
@@ -844,6 +844,7 @@ $ui.BtnRestore.Add_Click({
         Copy-Item (Join-Path $p 'launch.ps1') (Join-Path $bin 'launch.ps1') -Force
         Copy-Item (Join-Path $p 'vodka.exe') (Join-Path $bin 'vodka.exe') -Force
         Copy-Item (Join-Path $p 'options.ini') (Join-Path $here 'options.ini') -Force
+        Copy-Item (Join-Path $p 'menu_style.ini') (Join-Path (Split-Path $settingsIni) 'menu_style.ini') -Force   # F10 com o menu novo (ETAPA 51)
         $ui.Status.Text = 'Padrão do StivenLVDK restaurado.'
     } catch { $ui.Status.Text = "Erro ao restaurar: $($_.Exception.Message)" }
 })

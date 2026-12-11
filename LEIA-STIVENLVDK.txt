@@ -12,6 +12,8 @@ COMO JOGAR
   e clique em JOGAR. Na primeira vez o launcher pede a pasta do jogo (a que tem
   game_scarlett_master.exe); da para trocar depois em "Trocar pasta".
   Dentro do jogo: F10 abre o menu de configuracoes (em portugues), F9 mostra o FPS e a memoria.
+  Menu F10 novo (visual do Larp): Q/E trocam de aba, Enter escolhe, Espaco volta a opcao ao padrao,
+  F volta a aba inteira ao padrao, Esc volta. M troca para o menu classico (que tem a pagina Controles).
 
 GERADORES DE QUADROS (no launcher)
   MFG Super Motion (RECOMENDADO) - DLSS Frame Generation liberado nas RTX 20/30 (dlssg_sm86), de 2x a 6x.

@@ -21,9 +21,15 @@ Feito para RTX séries 2000/3000/4000/5000, com suporte AMD. Traz um launcher pr
 
 Dentro do jogo: **F10** abre as configurações (em português) e **F9** mostra FPS e memória.
 
+O F10 tem o visual novo do Larp: **Q / E** trocam de aba, **Enter** escolhe, **Espaço** volta a opção ao padrão, **F** volta a aba inteira, **Esc** volta. A tecla **M** troca para o menu clássico, que tem também a página de Controles (trocar teclas).
+
+### Atualizar da v2.0
+
+Baixe o **`StivenLVDK-update-vX.Y.zip`**, feche o jogo e o launcher, e copie o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta, substituindo os arquivos. Saves e configurações continuam.
+
 ### Atualizar da StivenLarp v1.x
 
-A v2.0 troca o núcleo (sai o `larp.exe`, entra o `vodka.exe`). Baixe o **`StivenLVDK-update-v2.0.zip`** e siga o `COMO-ATUALIZAR.txt` que vem dentro dele: ele lista o que apagar da versão antiga antes de copiar os arquivos novos. Saves e configurações continuam. Ou baixe o pacote completo numa pasta nova e copie para ela a sua pasta `data\` e o `game-dir.txt`.
+A v2.0 troca o núcleo (sai o `larp.exe`, entra o `vodka.exe`). Baixe o **`StivenLVDK-update-v2.0.zip`** da [Release v2.0](https://github.com/Stiven0101/StivenLarpVI/releases/tag/v2.0) e siga o `COMO-ATUALIZAR.txt` que vem dentro dele: ele lista o que apagar da versão antiga antes de copiar os arquivos novos. Saves e configurações continuam. Ou baixe o pacote completo numa pasta nova e copie para ela a sua pasta `data\` e o `game-dir.txt`.
 
 ### Se algo der errado
 
@@ -58,7 +64,7 @@ No launcher, a aba **Gráficos Avançados** traz as mesmas opções gráficas do
 
 - Launcher gráfico (`bin/launcher.ps1`), aberto por `StivenLVDK Launcher.exe` (fonte em `bin/assets/launcher-exe.cs`).
 - `bin/launch.ps1`: abre o `vodka.exe` com o gerador escolhido e o tema rosa do menu.
-- `bin/vodka.exe` (na Release): o [VODKA v0.5.4](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
+- `bin/vodka.exe` (na Release): o [VODKA v0.5.4](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português, o visual novo do F10 portado do Larp e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
 - Configurações otimizadas em `data/7952987A/settings.ini`, e "Restaurar padrão" no launcher para voltar a elas.
 
 ## Créditos

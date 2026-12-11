@@ -48,6 +48,365 @@ index b1bedef..0f0d8c9 100644
          let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
          text.push(0);
          // Setting the text waits for the window's thread (a title thread,
+diff --git a/crates/larp-gpu/src/overlay.rs b/crates/larp-gpu/src/overlay.rs
+index e929496..2e52d15 100644
+--- a/crates/larp-gpu/src/overlay.rs
++++ b/crates/larp-gpu/src/overlay.rs
+@@ -104,7 +104,19 @@ const PLACES: [Place; 3] = [Place::Middle, Place::Corner, Place::Top];
+ /// more at each show, over all places).
+ struct Slot {
+     shown: AtomicBool,
+-    panel: Mutex<Option<(u64, Panel)>>,
++    panel: Mutex<Option<(u64, Content)>>,
++}
++
++/// StivenLVDK (porte do menu novo do Larp): pinta uma imagem para uma saida
++/// `width` x `height`: o tamanho e os pixels (RGBA, linhas de cima para baixo;
++/// o alfa diz o quanto cada pixel cobre o quadro), ou nada se nao couber.
++pub type Painter = std::sync::Arc<dyn Fn(u32, u32) -> Option<(u32, u32, Vec<[u8; 4]>)> + Send + Sync>;
++
++/// O que um lugar mostra: um painel de texto, ou uma imagem pintada pelo dono.
++#[derive(Clone)]
++enum Content {
++    Panel(Panel),
++    Painted(Painter),
+ }
+ 
+ static SLOTS: [Slot; 3] = [const { Slot { shown: AtomicBool::new(false), panel: Mutex::new(None) } }; 3];
+@@ -116,6 +128,10 @@ static CHANGING: Mutex<()> = Mutex::new(());
+ static NUMBER: AtomicU64 = AtomicU64::new(0);
+ 
+ fn put(place: Place, panel: Panel) {
++    put_content(place, Content::Panel(panel));
++}
++
++fn put_content(place: Place, panel: Content) {
+     let slot = &SLOTS[place as usize];
+     let number = NUMBER.fetch_add(1, Ordering::Relaxed) + 1;
+     *slot.panel.lock().unwrap_or_else(|e| e.into_inner()) = Some((number, panel));
+@@ -141,6 +157,12 @@ pub fn show(panel: Panel) {
+     put(Place::Middle, panel);
+ }
+ 
++/// Mostra no meio, a partir do proximo present, a imagem que `painter` pinta
++/// para a saida (chamado de novo a cada show e a cada mudanca de saida).
++pub fn show_painted(painter: Painter) {
++    put_content(Place::Middle, Content::Painted(painter));
++}
++
+ /// Shows no panel in the middle from the next present on.
+ pub fn hide() {
+     take_away(Place::Middle);
+@@ -486,6 +508,9 @@ pub(crate) struct Picture {
+     pub(crate) width: u32,
+     pub(crate) height: u32,
+     pub(crate) pixels: Vec<[u8; 3]>,
++    /// Os pixels de uma imagem pintada, com alfa: misturada sobre o quadro
++    /// onde o passe dela pode ser feito (`blend`).
++    pub(crate) rgba: Option<Vec<[u8; 4]>>,
+ }
+ 
+ /// Draws `panel` as `look` has it. An edge is its place before scaling
+@@ -638,6 +663,7 @@ fn raster(panel: &Panel, look: Look) -> Picture {
+         width,
+         height,
+         pixels,
++        rgba: None,
+     }
+ }
+ 
+@@ -729,7 +755,12 @@ pub(crate) unsafe fn encode(picture: &Picture, texel: Texel, to: *mut u8, pitch:
+ /// was drawn with (`look_of` gives it, or none if the panel does not fit),
+ /// unless it is the one numbered `drawn`. Drawn outside the place's lock,
+ /// which [`show`] takes.
+-fn picture(place: Place, drawn: u64, look_of: impl FnOnce(&Panel) -> Option<Look>) -> Option<(u64, Picture, Look)> {
++fn picture(
++    place: Place,
++    drawn: u64,
++    output: (u32, u32),
++    look_of: impl FnOnce(&Panel) -> Option<Look>,
++) -> Option<(u64, Picture, Look)> {
+     let (number, panel) = {
+         let panel = SLOTS[place as usize].panel.lock().unwrap_or_else(|e| e.into_inner());
+         let (number, panel) = panel.as_ref()?;
+@@ -738,13 +769,211 @@ fn picture(place: Place, drawn: u64, look_of: impl FnOnce(&Panel) -> Option<Look
+         }
+         (*number, panel.clone())
+     };
+-    let look = look_of(&panel)?;
+-    Some((number, raster(&panel, look), look))
++    match panel {
++        Content::Panel(panel) => {
++            let look = look_of(&panel)?;
++            Some((number, raster(&panel, look), look))
++        }
++        Content::Painted(paint) => {
++            let (width, height, pixels) = paint(output.0, output.1)?;
++            if width == 0 || height == 0 || pixels.len() != (width * height) as usize {
++                return None;
++            }
++            let rgb = pixels.iter().map(|&[r, g, b, _]| [r, g, b]).collect();
++            Some((number, Picture { width, height, pixels: rgb, rgba: Some(pixels) }, Look::menu(1)))
++        }
++    }
+ }
+ 
+ pub(crate) use copy::record;
+ use copy::{CornerOutput, Prepared, prepare_corner};
+ 
++/// StivenLVDK (porte do Larp v1.2.4, `larp-gpu/src/overlay.rs`, GPL): uma
++/// imagem pintada misturada sobre o back buffer pelo alfa de cada pixel: um
++/// triangulo cujo pixel shader le a imagem de um upload buffer. So desenha
++/// o menu por cima; nao mexe na imagem do jogo.
++mod blend {
++    use std::sync::{Mutex, OnceLock};
++
++    use windows::Win32::Foundation::RECT;
++    use windows::Win32::Graphics::Direct3D12::*;
++    use windows::Win32::Graphics::Dxgi::Common::*;
++    use windows::core::s;
++
++    use crate::host::{Host, transition};
++
++    const SOURCE: &str = r#"
++#define RS "RootConstants(num32BitConstants=8, b0), SRV(t0)"
++cbuffer Set : register(b0) { uint left; uint top; uint pitch; uint linear_light; uint wide; uint high; uint pq; float paper_white; };
++ByteAddressBuffer picture : register(t0);
++static const float PQ_M1 = 0.1593017578125, PQ_M2 = 78.84375;
++static const float PQ_C1 = 0.8359375, PQ_C2 = 18.8515625, PQ_C3 = 18.6875;
++static const float3x3 BT709_TO_BT2020 = {
++    0.6274039, 0.3292830, 0.0433131,
++    0.0690973, 0.9195404, 0.0113623,
++    0.0163914, 0.0880133, 0.8955953,
++};
++[RootSignature(RS)]
++float4 corner(uint i : SV_VertexID) : SV_Position {
++    return float4(float(i & 1) * 4.0 - 1.0, float(i >> 1) * 4.0 - 1.0, 0.0, 1.0);
++}
++[RootSignature(RS)]
++float4 shade(float4 at : SV_Position) : SV_Target {
++    uint2 p = uint2(clamp(int2(at.xy) - int2(left, top), int2(0, 0), int2(wide, high) - 1));
++    uint word = picture.Load(p.y * pitch + p.x * 4);
++    float4 c = float4(word & 255, (word >> 8) & 255, (word >> 16) & 255, word >> 24) / 255.0;
++    if (linear_light != 0) {
++        float3 lo = c.rgb / 12.92;
++        float3 hi = pow((c.rgb + 0.055) / 1.055, 2.4);
++        c.rgb = lerp(hi, lo, step(c.rgb, 0.04045));
++    }
++    if (pq != 0) {
++        c.rgb = mul(BT709_TO_BT2020, pow(c.rgb, 2.2)) * (paper_white / 10000.0);
++        float3 q = pow(saturate(c.rgb), PQ_M1);
++        c.rgb = pow((PQ_C1 + PQ_C2 * q) / (1 + PQ_C3 * q), PQ_M2);
++    }
++    return c;
++}
++"#;
++
++    struct Pass {
++        root: ID3D12RootSignature,
++        vs: Vec<u8>,
++        ps: Vec<u8>,
++        made: Mutex<Vec<(i32, Option<ID3D12PipelineState>)>>,
++    }
++    // SAFETY: D3D12 objects are free-threaded.
++    unsafe impl Send for Pass {}
++    // SAFETY: as above.
++    unsafe impl Sync for Pass {}
++
++    fn pass(host: &Host) -> Option<&'static Pass> {
++        static PASS: OnceLock<Option<Pass>> = OnceLock::new();
++        PASS.get_or_init(|| {
++            let made = || -> windows::core::Result<Pass> {
++                let vs = crate::host::compile(SOURCE, s!("corner"), s!("vs_5_1"))?;
++                let ps = crate::host::compile(SOURCE, s!("shade"), s!("ps_5_1"))?;
++                // SAFETY: the root signature is inside the pixel shader.
++                let root: ID3D12RootSignature = unsafe { host.device.CreateRootSignature(0, &ps[..])? };
++                Ok(Pass { root, vs, ps, made: Mutex::default() })
++            };
++            made().inspect_err(|e| tracing::warn!(error = %e, "overlay: no blend pass, the menu is drawn solid")).ok()
++        })
++        .as_ref()
++    }
++
++    fn pipeline(host: &Host, pass: &Pass, format: DXGI_FORMAT) -> Option<ID3D12PipelineState> {
++        let mut made = pass.made.lock().unwrap_or_else(|e| e.into_inner());
++        if let Some((_, p)) = made.iter().find(|m| m.0 == format.0) {
++            return p.clone();
++        }
++        let code = |bytes: &[u8]| D3D12_SHADER_BYTECODE { pShaderBytecode: bytes.as_ptr().cast(), BytecodeLength: bytes.len() };
++        let mut blend = D3D12_BLEND_DESC::default();
++        blend.RenderTarget[0] = D3D12_RENDER_TARGET_BLEND_DESC {
++            BlendEnable: true.into(),
++            SrcBlend: D3D12_BLEND_SRC_ALPHA,
++            DestBlend: D3D12_BLEND_INV_SRC_ALPHA,
++            BlendOp: D3D12_BLEND_OP_ADD,
++            SrcBlendAlpha: D3D12_BLEND_ZERO,
++            DestBlendAlpha: D3D12_BLEND_ONE,
++            BlendOpAlpha: D3D12_BLEND_OP_ADD,
++            RenderTargetWriteMask: 0x7,
++            ..Default::default()
++        };
++        let mut formats = [DXGI_FORMAT(0); 8];
++        formats[0] = format;
++        // SAFETY: the description points at live data and never releases its pointer.
++        let p = unsafe {
++            let desc = D3D12_GRAPHICS_PIPELINE_STATE_DESC {
++                pRootSignature: std::mem::transmute_copy(&pass.root),
++                VS: code(&pass.vs[..]),
++                PS: code(&pass.ps[..]),
++                BlendState: blend,
++                SampleMask: u32::MAX,
++                RasterizerState: D3D12_RASTERIZER_DESC {
++                    FillMode: D3D12_FILL_MODE_SOLID,
++                    CullMode: D3D12_CULL_MODE_NONE,
++                    DepthClipEnable: true.into(),
++                    ..Default::default()
++                },
++                PrimitiveTopologyType: D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE,
++                NumRenderTargets: 1,
++                RTVFormats: formats,
++                SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
++                ..Default::default()
++            };
++            host.device.CreateGraphicsPipelineState::<ID3D12PipelineState>(&desc)
++        }
++        .inspect_err(|e| tracing::warn!(error = %e, format = format.0, "overlay: no blend pipeline for this format"))
++        .ok();
++        made.push((format.0, p.clone()));
++        p
++    }
++
++    fn takes(format: DXGI_FORMAT) -> bool {
++        [DXGI_FORMAT_R8G8B8A8_UNORM, DXGI_FORMAT_B8G8R8A8_UNORM, DXGI_FORMAT_R10G10B10A2_UNORM, DXGI_FORMAT_R16G16B16A16_FLOAT]
++            .contains(&format)
++    }
++
++    /// Whether a picture can be blended over a back buffer of `format`.
++    pub(super) fn ready(host: &Host, format: DXGI_FORMAT) -> bool {
++        takes(format) && pass(host).is_some_and(|p| pipeline(host, p, format).is_some())
++    }
++
++    /// Records `picture` (RGBA rows `pitch` bytes apart, `size` pixels)
++    /// blended over `back` (a copy destination, left so) at `at`.
++    #[allow(clippy::too_many_arguments)]
++    pub(super) fn draw(
++        host: &Host,
++        list: &ID3D12GraphicsCommandList,
++        back: &ID3D12Resource,
++        format: DXGI_FORMAT,
++        (width, height): (u32, u32),
++        picture: &ID3D12Resource,
++        pitch: u32,
++        at: (u32, u32),
++        size: (u32, u32),
++    ) -> bool {
++        if !takes(format) || at.0 >= width || at.1 >= height {
++            return false;
++        }
++        let Some(pass) = pass(host) else { return false };
++        let Some(pipeline) = pipeline(host, pass, format) else { return false };
++        let rtv = host.rtv(0, Some(back), None);
++        let linear = u32::from(format == DXGI_FORMAT_R16G16B16A16_FLOAT);
++        let pq = u32::from(format == DXGI_FORMAT_R10G10B10A2_UNORM && crate::hdr::hdr_active());
++        let words = [at.0, at.1, pitch, linear, size.0.max(1), size.1.max(1), pq, crate::hdr::paper_white().to_bits()];
++        let rect = RECT {
++            left: at.0 as i32,
++            top: at.1 as i32,
++            right: (at.0 + size.0).min(width) as i32,
++            bottom: (at.1 + size.1).min(height) as i32,
++        };
++        // SAFETY: an open list; live resources; the pass lives as long as the process.
++        unsafe {
++            list.ResourceBarrier(&[transition(back, D3D12_RESOURCE_STATE_COPY_DEST, D3D12_RESOURCE_STATE_RENDER_TARGET)]);
++            list.SetGraphicsRootSignature(&pass.root);
++            list.SetPipelineState(&pipeline);
++            list.SetGraphicsRoot32BitConstants(0, words.len() as u32, words.as_ptr().cast(), 0);
++            list.SetGraphicsRootShaderResourceView(1, picture.GetGPUVirtualAddress());
++            list.OMSetRenderTargets(1, Some(&rtv), false, None);
++            list.RSSetViewports(&[D3D12_VIEWPORT {
++                TopLeftX: 0.0,
++                TopLeftY: 0.0,
++                Width: width as f32,
++                Height: height as f32,
++                MinDepth: 0.0,
++                MaxDepth: 1.0,
++            }]);
++            list.RSSetScissorRects(&[rect]);
++            list.IASetPrimitiveTopology(windows::Win32::Graphics::Direct3D::D3D_PRIMITIVE_TOPOLOGY(4));
++            list.DrawInstanced(3, 1, 0, 0);
++            list.ResourceBarrier(&[transition(back, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COPY_DEST)]);
++        }
++        true
++    }
++}
++
+ /// The copy of the drawn panel into the back buffer (D3D12).
+ mod copy {
+     use std::sync::Mutex;
+@@ -762,6 +991,8 @@ mod copy {
+         output: (u32, u32, i32),
+         panel: Option<Prepared>,
+         number: u64,
++        /// The panel is a painted picture blended by its alpha (`blend`), not copied.
++        blend: bool,
+     }
+ 
+     pub(super) type CornerOutput = (u32, u32, DXGI_FORMAT);
+@@ -882,7 +1113,7 @@ mod copy {
+         if drawn.as_ref().is_some_and(|d| d.output != output) {
+             *drawn = None;
+         }
+-        let d = drawn.get_or_insert_with(|| Drawn { output, panel: None, number: 0 });
++        let d = drawn.get_or_insert_with(|| Drawn { output, panel: None, number: 0, blend: false });
+         let look_of = |panel: &Panel| match place {
+             Place::Middle => {
+                 let s = scale(panel, width, height);
+@@ -890,11 +1121,42 @@ mod copy {
+             }
+             Place::Corner | Place::Top => corner_look(panel, width, height),
+         };
+-        if let Some((number, picture, look)) = picture(place, d.number, look_of) {
+-            let inset = if place == Place::Middle { 0 } else { look.px(CORNER_INSET) };
+-            d.panel = Some(prepare(host, &picture, format, texel, inset)?);
++        if let Some((number, picture, look)) = picture(place, d.number, (width, height), look_of) {
++            if let Some(rgba) = picture.rgba.as_ref().filter(|_| super::blend::ready(host, format)) {
++                // A painted picture: its RGBA rows as they are, blended over the frame.
++                let pitch = u64::from(picture.width) * 4;
++                let (buffer, data) = host.upload_buffer(crate::hostmem::Pool::Upload, pitch * u64::from(picture.height))?;
++                // SAFETY: the new mapped buffer holds every row of the picture.
++                unsafe { std::ptr::copy_nonoverlapping(rgba.as_ptr().cast::<u8>(), data, rgba.len() * 4) };
++                let footprint = D3D12_PLACED_SUBRESOURCE_FOOTPRINT {
++                    Offset: 0,
++                    Footprint: D3D12_SUBRESOURCE_FOOTPRINT {
++                        Format: DXGI_FORMAT_R8G8B8A8_UNORM,
++                        Width: picture.width,
++                        Height: picture.height,
++                        Depth: 1,
++                        RowPitch: pitch as u32,
++                    },
++                };
++                d.panel = Some(Prepared { buffer, footprint, inset: 0 });
++                d.blend = true;
++            } else {
++                let inset = if place == Place::Middle { 0 } else { look.px(CORNER_INSET) };
++                d.panel = Some(prepare(host, &picture, format, texel, inset)?);
++                d.blend = false;
++            }
+             d.number = number;
+         }
++        if d.blend {
++            let Prepared { buffer, footprint, .. } = d.panel.as_ref()?;
++            let f = footprint.Footprint;
++            if f.Width > width || f.Height > height {
++                return None;
++            }
++            let at = ((width - f.Width) / 2, (height - f.Height) / 2);
++            return super::blend::draw(host, list, back, format, (width, height), buffer, f.RowPitch, at, (f.Width, f.Height))
++                .then(|| buffer.clone());
++        }
+         record_prepared(list, back, width, height, place, d.panel.as_ref()?)
+     }
+ 
 diff --git a/crates/larp-gpu/src/overlay/font.rs b/crates/larp-gpu/src/overlay/font.rs
 index 3e741f3..cbaaf69 100644
 --- a/crates/larp-gpu/src/overlay/font.rs
@@ -216,19 +575,91 @@ index b54ec78..0aafadc 100644
                      Span { column: COLUMNS - count.len() as u16, text: count, tone: Tone::Value },
                  ],
              },
+diff --git a/crates/larp-hle/src/modules/gameinput.rs b/crates/larp-hle/src/modules/gameinput.rs
+index 04827d1..7717e63 100644
+--- a/crates/larp-hle/src/modules/gameinput.rs
++++ b/crates/larp-hle/src/modules/gameinput.rs
+@@ -424,8 +424,9 @@ fn record_keys(mut keys: Vec<KeyState>) -> Vec<KeyState> {
+ /// input the title gets a pad at rest and no keys.
+ fn menu_input(pad: PadState, mut keys: Vec<KeyState>) -> (PadState, Vec<KeyState>) {
+     use crate::settings as menu;
+-    // Virtual keys: F10, F7, the arrows, Enter, Escape, Tab, Page Up, Page Down.
+-    const KEYS: [(u8, u32); 11] = [
++    // Virtual keys: F10, F7, the arrows, Enter, Escape, Tab, Page Up, Page Down;
++    // StivenLVDK (menu novo do Larp): Q / E abas, Espaco padrao, F aba ao padrao, M estilo.
++    const KEYS: [(u8, u32); 16] = [
+         (0x79, menu::TOGGLE),
+         (0x76, menu::FIRST_PERSON),
+         (0x26, menu::UP),
+@@ -437,8 +438,13 @@ fn menu_input(pad: PadState, mut keys: Vec<KeyState>) -> (PadState, Vec<KeyState
+         (0x09, menu::NEXT_PAGE),
+         (0x21, menu::PREV_PAGE),
+         (0x22, menu::NEXT_PAGE),
++        (0x51, menu::PREV_PAGE),
++        (0x45, menu::NEXT_PAGE),
++        (0x20, menu::RESET),
++        (0x46, menu::RESET_ALL),
++        (0x4D, menu::STYLE),
+     ];
+-    const BUTTONS: [(u32, u32); 8] = [
++    const BUTTONS: [(u32, u32); 10] = [
+         (UP, menu::UP),
+         (DOWN, menu::DOWN),
+         (LEFT, menu::LEFT),
+@@ -447,6 +453,8 @@ fn menu_input(pad: PadState, mut keys: Vec<KeyState>) -> (PadState, Vec<KeyState
+         (B, menu::BACK),
+         (LEFT_SHOULDER, menu::PREV_PAGE),
+         (RIGHT_SHOULDER, menu::NEXT_PAGE),
++        (X, menu::RESET),
++        (Y, menu::RESET_ALL),
+     ];
+     let mut held = KEYS
+         .iter()
 diff --git a/crates/larp-hle/src/settings.rs b/crates/larp-hle/src/settings.rs
-index cd64681..205ab6c 100644
+index cd64681..76107d6 100644
 --- a/crates/larp-hle/src/settings.rs
 +++ b/crates/larp-hle/src/settings.rs
-@@ -24,6 +24,7 @@
+@@ -23,7 +23,9 @@
+ //! the menu (`larp_game::settings::Setting::at_launch`).
  
  mod file;
++mod look;
  mod menu;
 +mod pt;
  
  use std::path::{Path, PathBuf};
  use std::sync::Mutex;
-@@ -206,6 +207,8 @@ fn env(s: &Setting) -> Option<(String, f64)> {
+@@ -33,10 +35,28 @@ use larp_game::hooks::SettingsManager;
+ use larp_game::settings::{BLOCK_SIZE, Kind, SETTINGS, ScreenEffect, Setting, Target, When, size, size_of};
+ 
+ pub use menu::{
+-    BACK, CONFIRM, DOWN, FIRST_PERSON, LEFT, NEXT_PAGE, PREV_PAGE, RIGHT, TOGGLE, UP, input,
++    BACK, CONFIRM, DOWN, FIRST_PERSON, LEFT, NEXT_PAGE, PREV_PAGE, RESET, RESET_ALL, RIGHT, STYLE, TOGGLE, UP, input,
+     input_with_keys,
+ };
+ 
++/// StivenLVDK: the menu's own file beside the settings file (as the Larp's):
++/// `style = new` or `classic`.
++fn menu_path(settings: &Path) -> PathBuf {
++    settings.with_file_name("menu_style.ini")
++}
++
++/// The menu's own file as key and value (`key = value` lines; `;` and `#`
++/// begin a comment); empty if there is none.
++fn menu_values(settings: &Path) -> std::collections::BTreeMap<String, String> {
++    let text = std::fs::read(menu_path(settings)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
++    text.lines()
++        .map(|l| l.trim_start_matches('\u{feff}').trim())
++        .filter(|l| !l.is_empty() && !l.starts_with(';') && !l.starts_with('#'))
++        .filter_map(|l| l.split_once('='))
++        .map(|(k, v)| (k.trim().to_ascii_lowercase(), v.trim().to_owned()))
++        .collect()
++}
++
+ /// An option's value: one of its choices, or `None`, the title's own (the
+ /// layer's, for one of the layer's options).
+ type Pick = Option<usize>;
+@@ -206,6 +226,8 @@ fn env(s: &Setting) -> Option<(String, f64)> {
              "1" | "2" => Some(1.0),
              "3" => Some(2.0),
              "4" => Some(3.0),
@@ -255,7 +686,7 @@ index b420108..279b3f2 100644
  }
  
 diff --git a/crates/larp-hle/src/settings/menu.rs b/crates/larp-hle/src/settings/menu.rs
-index 8c43640..19e2393 100644
+index 8c43640..531c1fa 100644
 --- a/crates/larp-hle/src/settings/menu.rs
 +++ b/crates/larp-hle/src/settings/menu.rs
 @@ -13,7 +13,7 @@ use larp_gpu::overlay::{self, Band, Panel, Row, Span, Tone};
@@ -267,7 +698,97 @@ index 8c43640..19e2393 100644
  
  /// The menu's actions, as bits of what is held.
  pub const UP: u32 = 1;
-@@ -210,25 +210,25 @@ pub fn input_with_keys(held: u32, anything: bool, raw_vks: &[u8]) -> bool {
+@@ -27,6 +27,12 @@ pub const NEXT_PAGE: u32 = 0x80;
+ pub const TOGGLE: u32 = 0x100;
+ /// F7 switches the `first_person` option even when the menu is closed.
+ pub const FIRST_PERSON: u32 = 0x200;
++/// StivenLVDK (menu novo do Larp): a linha escolhida volta ao padrao (Espaco / X).
++pub const RESET: u32 = 0x400;
++/// StivenLVDK: pergunta se a aba toda volta ao padrao (F / Y).
++pub const RESET_ALL: u32 = 0x800;
++/// StivenLVDK: troca entre o menu novo e o classico (M).
++pub const STYLE: u32 = 0x1000;
+ 
+ const DIRECTIONS: u32 = UP | DOWN | LEFT | RIGHT;
+ /// A direction held repeats after this, then this often.
+@@ -125,7 +131,53 @@ pub(super) struct Menu {
+     /// Closed, and the title gets nothing until all is let go.
+     swallow: bool,
+     /// A line for the next panel (status / feedback note).
+-    note: Option<String>,
++    pub(super) note: Option<String>,
++    /// StivenLVDK: the menu's own file (`menu_style.ini`: the style), as key
++    /// and value; `None` until read.
++    values: Option<std::collections::BTreeMap<String, String>>,
++    /// StivenLVDK: where the cursor is in the new look (`super::look`).
++    pub(super) look: super::look::Place,
++}
++
++/// The menu's own file as it stands: read once, then as changed.
++fn values(s: &State) -> std::collections::BTreeMap<String, String> {
++    s.menu.values.clone().unwrap_or_else(|| super::menu_values(&s.path))
++}
++
++/// A value of the menu's own file.
++pub(super) fn value(s: &State, key: &str) -> Option<String> {
++    match &s.menu.values {
++        Some(v) => v.get(key).cloned(),
++        None => super::menu_values(&s.path).remove(key),
++    }
++}
++
++/// A value of the menu's own file set (`None`: taken out) and the file written.
++pub(super) fn set_value(s: &mut State, key: &str, to: Option<&str>) {
++    let mut v = values(s);
++    match to {
++        Some(to) => v.insert(key.to_owned(), to.to_owned()),
++        None => v.remove(key),
++    };
++    let text: String = v.iter().map(|(k, x)| format!("{k} = {x}\n")).collect();
++    s.menu.values = Some(v);
++    if let Err(e) = save(&super::menu_path(&s.path), &text) {
++        println!("settings       menu: menu file not written ({e})");
++    }
++}
++
++/// Whether the classic panel is shown: it is when the menu file asks for it
++/// (`style = classic`); the new look otherwise.
++pub(super) fn classic(s: &State) -> bool {
++    value(s, "style").as_deref() == Some("classic")
++}
++
++/// The other style, kept in its file.
++pub(super) fn switch_style(s: &mut State) {
++    let to = !classic(s);
++    s.menu.edit = None;
++    s.menu.look.choosing = None;
++    set_value(s, "style", Some(if to { "classic" } else { "new" }));
+ }
+ 
+ /// The options of settings page `page`, by index into the state's: not one given
+@@ -136,18 +188,18 @@ fn on_page(s: &State, page: usize) -> Vec<usize> {
+         .collect()
+ }
+ 
+-fn index(pick: Pick) -> usize {
++pub(super) fn index(pick: Pick) -> usize {
+     pick.map_or(0, |i| i + 1)
+ }
+ 
+-fn pick(index: usize) -> Pick {
++pub(super) fn pick(index: usize) -> Pick {
+     index.checked_sub(1)
+ }
+ 
+ /// Whether the menu leaves out choice `index` (as [`index`] counts) of
+ /// `def`: Native / DLAA on a Series S, where the title asserts at a native
+ /// render size (`larp_gpu::dlss` answers it as Quality there anyway).
+-fn hidden(def: &larp_game::settings::Setting, index: usize) -> bool {
++pub(super) fn hidden(def: &larp_game::settings::Setting, index: usize) -> bool {
+     matches!(def.target, Target::UpscalerScale)
+         && pick(index).is_some_and(|i| def.choices[i].value >= 0.98)
+         && larp_gpu::console::current() == larp_gpu::console::Console::SeriesS
+@@ -210,25 +262,25 @@ pub fn input_with_keys(held: u32, anything: bool, raw_vks: &[u8]) -> bool {
              s.menu.rebind_swallow = true;
              let meta = mnk::CONTROLS[rb.control_idx];
              if vk == 0x1B /* Esc */ {
@@ -298,7 +819,32 @@ index 8c43640..19e2393 100644
                  });
              }
              show(s);
-@@ -452,7 +452,7 @@ fn apply_control_choice(s: &mut State, row: ControlRow, idx: usize) {
+@@ -273,6 +325,11 @@ pub fn input_with_keys(held: u32, anything: bool, raw_vks: &[u8]) -> bool {
+         s.menu.swallow = false;
+         return false;
+     }
++    if pressed & STYLE != 0 {
++        switch_style(s);
++        show(s);
++        return true;
++    }
+     let now = Instant::now();
+     let mut act = pressed;
+     match s.menu.repeat {
+@@ -296,10 +353,11 @@ pub fn input_with_keys(held: u32, anything: bool, raw_vks: &[u8]) -> bool {
+     true
+ }
+ 
+-fn close(s: &mut State) {
++pub(super) fn close(s: &mut State) {
+     mnk::set_capturing_rebind(false);
+     s.menu.open = false;
+     s.menu.edit = None;
++    s.menu.look.choosing = None;
+     s.menu.rebind = None;
+     s.menu.rebind_swallow = false;
+     s.menu.repeat = None;
+@@ -452,7 +510,7 @@ fn apply_control_choice(s: &mut State, row: ControlRow, idx: usize) {
      };
      s.menu.note = Some(match res {
          Ok(msg) => msg,
@@ -307,7 +853,7 @@ index 8c43640..19e2393 100644
      });
  }
  
-@@ -487,7 +487,7 @@ fn act_on_controls(s: &mut State, act: u32) {
+@@ -487,7 +545,7 @@ fn act_on_controls(s: &mut State, act: u32) {
          s.menu.page = (s.menu.page + 1) % PAGE_COUNT;
      } else if act & CONFIRM != 0 {
          if !mnk::enabled() {
@@ -316,7 +862,7 @@ index 8c43640..19e2393 100644
              return;
          }
          match row {
-@@ -498,10 +498,10 @@ fn act_on_controls(s: &mut State, act: u32) {
+@@ -498,10 +556,10 @@ fn act_on_controls(s: &mut State, act: u32) {
              ControlRow::ResetDefaults => {
                  s.menu.note = Some(match mnk::reset_defaults() {
                      Ok(p) => format!(
@@ -329,7 +875,18 @@ index 8c43640..19e2393 100644
                  });
              }
              _ => s.menu.edit = Some(control_current_idx(row)),
-@@ -560,7 +560,7 @@ fn act_on(s: &mut State, act: u32) {
+@@ -522,6 +580,10 @@ fn act_on_controls(s: &mut State, act: u32) {
+ }
+ 
+ fn act_on(s: &mut State, act: u32) {
++    if !classic(s) {
++        super::look::act_on(s, act);
++        return;
++    }
+     let page = s.menu.page;
+     if page == CONTROLS_PAGE {
+         act_on_controls(s, act);
+@@ -560,7 +622,7 @@ fn act_on(s: &mut State, act: u32) {
          match s.opts[o].def.env.filter(|_| s.opts[o].env.is_some()) {
              Some(var) => {
                  s.menu.note = Some(format!(
@@ -338,7 +895,16 @@ index 8c43640..19e2393 100644
                  ))
              }
              None => s.menu.edit = Some(index(s.opts[o].wanted)),
-@@ -621,7 +621,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
+@@ -581,7 +643,7 @@ fn act_on(s: &mut State, act: u32) {
+ 
+ /// The file's value of option `o` becomes `to`: written to the file at
+ /// once, and given to the title at once or at the next start.
+-fn change(s: &mut State, o: usize, to: Pick) {
++pub(super) fn change(s: &mut State, o: usize, to: Pick) {
+     let opt = &mut s.opts[o];
+     if opt.wanted == to {
+         return;
+@@ -621,7 +683,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
      let mut lines = vec![String::new()];
      for word in text.split_whitespace() {
          let line = lines.last_mut().expect("one line at least");
@@ -347,7 +913,7 @@ index 8c43640..19e2393 100644
              lines.push(word.to_owned());
          } else {
              if !line.is_empty() {
-@@ -647,23 +647,23 @@ fn rule() -> Row {
+@@ -647,23 +709,23 @@ fn rule() -> Row {
  
  fn when_text(when: When) -> (&'static str, Tone) {
      match when {
@@ -378,7 +944,7 @@ index 8c43640..19e2393 100644
          title.push(span(column, text, tone));
          column += width;
      }
-@@ -673,73 +673,73 @@ fn title_bar(page: usize) -> Row {
+@@ -673,73 +735,73 @@ fn title_bar(page: usize) -> Row {
  fn control_row_view(r: ControlRow) -> (&'static str, String, &'static str, &'static str) {
      match r {
          ControlRow::AimSensitivity => (
@@ -484,7 +1050,7 @@ index 8c43640..19e2393 100644
          ),
      }
  }
-@@ -753,7 +753,7 @@ fn show_controls(s: &State) {
+@@ -753,7 +815,7 @@ fn show_controls(s: &State) {
      rows.push(row(
          Band::Plain,
          vec![
@@ -493,7 +1059,7 @@ index 8c43640..19e2393 100644
              span(WHEN_AT + 6, format!("{}/{}", at + 1, list.len()), Tone::Dim),
          ],
      ));
-@@ -767,17 +767,18 @@ fn show_controls(s: &State) {
+@@ -767,17 +829,18 @@ fn show_controls(s: &State) {
          let selected = top + slot == at;
          let (label, value, when, _) = control_row_view(item);
          let label_tone = if selected { Tone::Heading } else { Tone::Text };
@@ -517,7 +1083,7 @@ index 8c43640..19e2393 100644
              spans.push(span(WHEN_AT, when, when_tone));
          } else {
              spans.push(span(VALUE_AT, value, Tone::Value));
-@@ -795,11 +796,11 @@ fn show_controls(s: &State) {
+@@ -795,11 +858,11 @@ fn show_controls(s: &State) {
      }
  
      let effect_text = if s.menu.rebind.is_some() {
@@ -532,7 +1098,7 @@ index 8c43640..19e2393 100644
      };
      let mut effect = wrap(&effect_text, (COLUMNS - 2) as usize);
      effect.resize(EFFECT_ROWS, String::new());
-@@ -811,8 +812,8 @@ fn show_controls(s: &State) {
+@@ -811,8 +874,8 @@ fn show_controls(s: &State) {
      }
  
      let status = s.menu.note.clone().unwrap_or_else(|| match mnk::bindings_path() {
@@ -543,7 +1109,7 @@ index 8c43640..19e2393 100644
      });
      let max_status = (COLUMNS - 2) as usize;
      let status = if status.chars().count() > max_status {
-@@ -831,11 +832,11 @@ fn show_controls(s: &State) {
+@@ -831,18 +894,28 @@ fn show_controls(s: &State) {
      rows.push(row(Band::Plain, vec![span(1, status, Tone::Later)]));
      rows.push(rule());
      let hints = if s.menu.rebind.is_some() {
@@ -558,7 +1124,24 @@ index 8c43640..19e2393 100644
      };
      rows.push(row(Band::Plain, vec![span(1, hints, Tone::Dim)]));
      overlay::show(Panel { columns: COLUMNS, rows });
-@@ -854,8 +855,8 @@ fn show(s: &State) {
+ }
+ 
+ /// The panel for the menu as it stands, shown from the next present.
++/// The menu as it stands, shown from the next present: the new look, or the
++/// classic panel if it is chosen or the new look cannot be painted.
+ fn show(s: &State) {
++    if !classic(s) && super::look::show(s) {
++        return;
++    }
++    show_classic(s);
++}
++
++/// The classic panel for the menu as it stands.
++fn show_classic(s: &State) {
+     let page = s.menu.page;
+     if page == CONTROLS_PAGE {
+         show_controls(s);
+@@ -854,8 +927,8 @@ fn show(s: &State) {
      let mut rows = Vec::new();
      rows.push(title_bar(page));
      let about_page = match PAGES[page] {
@@ -569,7 +1152,7 @@ index 8c43640..19e2393 100644
      };
      rows.push(row(
          Band::Plain,
-@@ -873,23 +874,23 @@ fn show(s: &State) {
+@@ -873,23 +946,23 @@ fn show(s: &State) {
          let opt = &s.opts[o];
          let selected = top + slot == at;
          let label_tone = if selected { Tone::Heading } else { Tone::Text };
@@ -597,7 +1180,7 @@ index 8c43640..19e2393 100644
                  let (w, t) = when_text(opt.when(s.live));
                  spans.push(span(WHEN_AT, w, t));
              }
-@@ -905,7 +906,7 @@ fn show(s: &State) {
+@@ -905,7 +978,7 @@ fn show(s: &State) {
      }
      rows.push(rule());
      let selected = list.get(at).map(|&o| &s.opts[o]);
@@ -606,7 +1189,7 @@ index 8c43640..19e2393 100644
      about.resize(ABOUT_ROWS, String::new());
      for line in about.into_iter().take(ABOUT_ROWS) {
          rows.push(row(Band::Plain, vec![span(1, line, Tone::Text)]));
-@@ -913,7 +914,7 @@ fn show(s: &State) {
+@@ -913,7 +986,7 @@ fn show(s: &State) {
      let (effect, effect_tone, state_line) = match selected {
          Some(o) => match (&o.env, o.def.env) {
              (Some((text, _)), Some(var)) => (
@@ -615,7 +1198,7 @@ index 8c43640..19e2393 100644
                  Tone::Fixed,
                  String::new(),
              ),
-@@ -925,9 +926,9 @@ fn show(s: &State) {
+@@ -925,9 +998,9 @@ fn show(s: &State) {
                      Tone::Later
                  };
                  let running = if o.wanted != o.running && !matches!(when, When::Now | When::Reset) {
@@ -627,7 +1210,7 @@ index 8c43640..19e2393 100644
                  };
                  (file::when(when), tone, running)
              }
-@@ -947,16 +948,16 @@ fn show(s: &State) {
+@@ -947,16 +1020,16 @@ fn show(s: &State) {
              Band::Plain,
              vec![span(
                  1,
@@ -643,7 +1226,7 @@ index 8c43640..19e2393 100644
 +        "Esq/Dir escolhe   A/Enter confirma   B/Esc cancela"
      } else {
 -        "Up/Down move   Left/Right page   A/Enter change   B/Esc close   F10 hide"
-+        "Cima/Baixo move   Esq/Dir página   A/Enter muda   B/Esc fecha   F10 esconde"
++        "Cima/Baixo move   Esq/Dir página   A/Enter muda   B/Esc fecha   M menu novo"
      };
      rows.push(row(Band::Plain, vec![span(1, hints, Tone::Dim)]));
      overlay::show(Panel {
