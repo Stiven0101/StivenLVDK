@@ -23,9 +23,9 @@ Dentro do jogo: **F10** abre as configurações (em português) e **F9** mostra 
 
 O F10 tem o visual novo do Larp: **Q / E** trocam de aba, **Enter** escolhe, **Espaço** volta a opção ao padrão, **F** volta a aba inteira, **Esc** volta, e as setas mudam a opção na hora. No controle: LB/RB, A, X, Y e B, e com o controle ligado o jogo mostra os botões dele e esconde o cursor do mouse. A tecla **M** troca para o menu clássico, que tem também a página de Controles (trocar teclas).
 
-### Atualizar da v2.1
+### Atualizar da versão anterior
 
-Baixe o **`StivenLVDK-update-vX.Y.zip`**, feche o jogo e o launcher, e copie o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta, substituindo os arquivos. Saves e configurações continuam. Vindo da v2.0? Aplique antes o update da [Release v2.1](https://github.com/Stiven0101/StivenLVDK/releases/tag/v2.1), ou baixe o pacote completo.
+Baixe o **`StivenLVDK-update-vX.Y.zip`**, feche o jogo e o launcher, e copie o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta, substituindo os arquivos. Saves e configurações continuam. Vindo de uma versão mais antiga? Aplique antes os updates das versões que faltam, em ordem, ou baixe o pacote completo.
 
 ### Atualizar da StivenLarp v1.x
 

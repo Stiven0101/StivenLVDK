@@ -488,7 +488,7 @@ index 3e741f3..cbaaf69 100644
  /// `2 * WIDTH` pixels, true where set.
  pub(crate) fn glyph(c: char) -> [[bool; 2 * WIDTH]; 2 * HEIGHT] {
 diff --git a/crates/larp-gpu/src/overlay/perf.rs b/crates/larp-gpu/src/overlay/perf.rs
-index f2ad387..2d0696f 100644
+index f2ad387..b60c911 100644
 --- a/crates/larp-gpu/src/overlay/perf.rs
 +++ b/crates/larp-gpu/src/overlay/perf.rs
 @@ -635,7 +635,7 @@ mod sampler {
@@ -537,7 +537,7 @@ index f2ad387..2d0696f 100644
 +                head.push(span(0, big, Tone::Heading));
 +                if let Some(beside) = beside {
 +                    let width = beside.chars().count() as u16;
-+                    head.push(span(after, beside, Tone::Dim));
++                    head.push(span(after, beside, Tone::Rgb([0xFF, 0xC4, 0xDE]))); // ETAPA 68: FPS base em rosa clarinho
                      after += width + 1;
                  }
                  head.push(span(after, "fps", Tone::Dim));
