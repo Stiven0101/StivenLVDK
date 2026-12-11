@@ -1,0 +1,64 @@
+STIVENLVDK - LEIA-ME
+====================
+
+StivenLVDK e uma build feita com as melhores features do Larp e do VODKA: tudo de melhor unido em
+uma coisa so, e otimizado. Tudo traduzido para portugues, com a geracao de quadros (MFG Super Motion)
+liberada em ate 6x para as placas de video RTX das series 2000 e 3000.
+
+Build feita por Stiven Melo, um grande fa da franquia Grand Theft Auto desde 2006.
+
+COMO JOGAR
+  Abra "StivenLVDK Launcher.exe" (ou o atalho StivenLVDK na Area de Trabalho), escolha as opcoes
+  e clique em JOGAR. Na primeira vez o launcher pede a pasta do jogo (a que tem
+  game_scarlett_master.exe); da para trocar depois em "Trocar pasta".
+  Dentro do jogo: F10 abre o menu de configuracoes (em portugues), F9 mostra o FPS e a memoria.
+
+GERADORES DE QUADROS (no launcher)
+  MFG Super Motion (RECOMENDADO) - DLSS Frame Generation liberado nas RTX 20/30 (dlssg_sm86), de 2x a 6x.
+      Estilo "Fluidez alta, imagem mais limpa" = Preset A (modelo completo) - RECOMENDADO
+      Estilo "Fluidez Maxima"                  = Preset C (FG Lite, mais leve; bom para placas de 8 GB)
+      Multiplicador recomendado: 4x. Quanto menos, mais limpa a imagem gerada e menor a latencia.
+      PRECISA do "Agendamento de GPU acelerado por hardware" ligado no Windows
+      (Configuracoes > Sistema > Video > Graficos) e reiniciar o PC. Sem ele o MFG Super Motion nao carrega.
+      O launcher avisa se estiver desligado.
+  DLSS FG nativo - so RTX 40/50, sem mod (Streamline da NVIDIA). RTX 50 ate 4x, RTX 40 2x.
+  FSR 3 FG       - AMD/qualquer placa, 2x.
+  Console: Series S (mais leve, recomendado) ou Series X.
+
+GRAFICOS AVANCADOS (no launcher)
+  As mesmas opcoes graficas do F10 (resolucao, upscaler, sombras, texturas...), para ajustar fora do jogo.
+  Cada mudanca e salva na hora no data\7952987A\settings.ini. Feche o jogo antes de mexer.
+
+OUTROS ARQUIVOS
+  restaurar-padrao-stivenlarp.cmd  volta as configuracoes salvas em padrao-stivenlarp\ (feche o jogo antes).
+  series-s.cmd / series-x.cmd      abrem direto com o MFG Super Motion, sem o launcher.
+  configure.cmd                    escolhe a pasta do jogo pelo modo antigo (o launcher ja faz isso).
+  options.ini                      limite de FPS e orcamento de streaming.
+  HISTORICO-MUDANCAS.txt           todas as mudancas, uma por etapa, e como desfazer cada uma.
+  backups\                         copias de antes de cada etapa.
+  antigos\                         arquivos que nao se usam mais. Pode apagar se nao for voltar a eles.
+
+ATUALIZAR
+  O launcher confere no GitHub, ao abrir, se saiu versao nova, e mostra um aviso rosa no canto esquerdo.
+  Clique nele para abrir a pagina de download:
+  https://github.com/Stiven0101/StivenLarpVI/releases/latest
+  Feche o jogo e o launcher e copie o conteudo da pasta de dentro do zip para dentro da sua pasta,
+  substituindo os arquivos. Seus saves, o cache e a pasta do jogo continuam.
+
+PROBLEMAS
+  O jogo grava logs\play.log a cada abertura: mande esse arquivo para quem for te ajudar.
+
+DICAS
+  - Mudou a resolucao no jogo? Feche e abra de novo para valer.
+  - Mexeu no settings.ini com o jogo aberto? Feche sem apertar F10, senao o jogo grava por cima.
+  - 16 GB de RAM: feche navegador e outros programas pesados antes de jogar.
+  - Compilacao de shaders: usa 4 threads (bin\launch.ps1, LARP_PRELOAD_THREADS). Se faltar RAM enquanto
+    compila (engasgo forte, audio picotando), troque para 2.
+
+CREDITOS
+  Larp (LarpCity) - o projeto original e base das features, GPL-3.0-or-later: https://github.com/larpcity/larp
+  VODKA, por skuza - o nucleo, GPL-3.0-or-later: https://github.com/skuza-oss/vodka
+                     O StivenLVDK usa o VODKA v0.5.4 recompilado, com o 6x e a traducao para portugues.
+                     O codigo dessas mudancas esta em bin\licencas-vodka\fonte-stivenlarp\.
+  MFG Super Motion (dlssg_sm86) - sdli1995, licenca MIT (bin\sm86\licencas\).
+  NVIDIA Streamline e DLSS - NVIDIA.

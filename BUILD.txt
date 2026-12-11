@@ -1,7 +1,13 @@
-LarpCity v1.2.4 - Windows NVIDIA (FULL)
-Official LarpCity builds come only from https://github.com/larpcity/larp/releases (other "larp" builds, such as CNF builds and other forks, are separate projects).
-Branch: release/v1.2.4 (built from test/next-merge)
-Commit: 00af3db58c7dd218888584cac1f94c7232286f49
-Base: v1.2.3 (main eb85fe362f24b4c7379e20e68ad657e33910d0b6) + 47 reviewed pull requests
-Shader Cache Impact: FULL vs v1.2.3 (the first start rebuilds the shader cache once)
-larp.exe SHA-256: 81C91BD9CB52651537B29D1D1E05B83B15B553514357D7AD21EEED4DB2C8F897
+StivenLVDK v2.0 - Windows (NVIDIA RTX 20/30/40/50 + AMD)
+
+Nucleo: bin\vodka.exe = VODKA v0.5.4 (skuza, GPL-3.0) compilado pelo StivenLVDK.
+  Fonte original: https://github.com/skuza-oss/vodka  (commit 901ec6ca149c3440dbd732abfc98f64d00438ffe)
+  Mudancas do StivenLVDK: bin\licencas-vodka\fonte-stivenlarp\ (stivenlarp-6x-ptbr.patch + pt.rs)
+    - geracao de quadros liberada ate 6x (o VODKA oficial vai ate 4x);
+    - menu F10, painel F9 e aviso de compilacao em portugues;
+    - titulo da janela "StivenLVDK".
+  Nada de qualidade de imagem foi alterado. Os shaders de bin\shader-replace sao os oficiais do VODKA v0.5.4.
+  Compilado com Rust 1.98.1, RUSTFLAGS=-C target-cpu=x86-64-v3 (CPU com AVX2), LTO fat, 1 codegen unit.
+
+Gerador MFG Super Motion: bin\sm86 (dlssg_sm86, MIT, github.com/sdli1995/dlssg_for_sm86).
+Licencas: LICENSE.txt (GPL-3.0), bin\licencas-vodka\, bin\sm86\licencas\.

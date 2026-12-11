@@ -1,0 +1,649 @@
+﻿diff --git a/crates/larp-game/src/settings.rs b/crates/larp-game/src/settings.rs
+index 163c5b8..20a3518 100644
+--- a/crates/larp-game/src/settings.rs
++++ b/crates/larp-game/src/settings.rs
+@@ -422,7 +422,7 @@ pub const SETTINGS: &[Setting] = &[
+         label: "Frame generation",
+         about: "Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.",
+         target: Target::FrameGeneration,
+-        choices: &[c("off", 0.0), c("2x", 1.0), c("3x", 2.0), c("4x", 3.0)],
++        choices: &[c("off", 0.0), c("2x", 1.0), c("3x", 2.0), c("4x", 3.0), c("5x", 4.0), c("6x", 5.0)],
+         when: When::Now,
+         env: Some("LARP_FRAME_GENERATION"),
+     },
+diff --git a/crates/larp-gpu/src/dlssfg.rs b/crates/larp-gpu/src/dlssfg.rs
+index b8ad657..e978dab 100644
+--- a/crates/larp-gpu/src/dlssfg.rs
++++ b/crates/larp-gpu/src/dlssfg.rs
+@@ -94,8 +94,8 @@ use windows::core::Interface;
+ use crate::host::{Host, HostList, transition};
+ use crate::object::This;
+ 
+-/// The most frames generated to one of the title's (a 4x rate).
+-const MOST_GENERATED: u32 = 3;
++/// The most frames generated to one of the title's (a 6x rate; StivenLarp: was 3, a 4x rate).
++const MOST_GENERATED: u32 = 5;
+ 
+ /// The state our input copies are in between the lists that use them.
+ const INPUT_REST: D3D12_RESOURCE_STATES = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+@@ -436,7 +436,7 @@ fn available_dlss() -> Result<u32, String> {
+     if CAMERA_SOURCE.get().is_none() {
+         return Err(NO_CAMERA_HOOK.to_owned());
+     }
+-    // The MFG Unlocker generates up to 4x whatever Streamline reports (#198).
++    // The MFG Unlocker generates up to 6x (StivenLarp) whatever Streamline reports (#198).
+     if crate::streamline::mfg_unlocker_loaded() {
+         return Ok(MOST_GENERATED);
+     }
+diff --git a/crates/larp-gpu/src/host.rs b/crates/larp-gpu/src/host.rs
+index b1bedef..0f0d8c9 100644
+--- a/crates/larp-gpu/src/host.rs
++++ b/crates/larp-gpu/src/host.rs
+@@ -14319,7 +14319,7 @@ impl Meter {
+             self.caption = Some(buffer);
+         }
+         let Some(caption) = &self.caption else { return };
+-        let text = format!(" | larp {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame");
++        let text = format!(" | StivenLVDK {fps:.0} fps {ms:.1} ms/frame {draws:.0} draws/frame");
+         let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
+         text.push(0);
+         // Setting the text waits for the window's thread (a title thread,
+diff --git a/crates/larp-gpu/src/overlay/font.rs b/crates/larp-gpu/src/overlay/font.rs
+index 3e741f3..cbaaf69 100644
+--- a/crates/larp-gpu/src/overlay/font.rs
++++ b/crates/larp-gpu/src/overlay/font.rs
+@@ -111,6 +111,9 @@ pub(crate) const HEIGHT: usize = 9;
+ /// what the font does not have.
+ fn rows(c: char) -> [u8; HEIGHT] {
+     let code = c as u32;
++    if let Some(out) = accented(c) {
++        return out;
++    }
+     if !(0x20..0x7F).contains(&code) {
+         return [0x1F, 0x11, 0x11, 0x11, 0x11, 0x11, 0x1F, 0, 0];
+     }
+@@ -127,6 +130,49 @@ fn rows(c: char) -> [u8; HEIGHT] {
+     out
+ }
+ 
++/// StivenLarp: the letters of Portuguese, the plain letter with its mark.
++/// Lower case: the mark in the two rows above the letter. Upper case has no
++/// room above it: the plain capital (with its cedilla for `Ç`).
++fn accented(c: char) -> Option<[u8; HEIGHT]> {
++    const ACUTE: [u8; 2] = [0b00010, 0b00100];
++    const GRAVE: [u8; 2] = [0b01000, 0b00100];
++    const CIRCUMFLEX: [u8; 2] = [0b00100, 0b01010];
++    const TILDE: [u8; 2] = [0b01101, 0b10110];
++    const CEDILLA: [u8; 2] = [0b00100, 0b01100];
++    let (base, mark, cedilla) = match c {
++        'á' => ('a', Some(ACUTE), false),
++        'à' => ('a', Some(GRAVE), false),
++        'â' => ('a', Some(CIRCUMFLEX), false),
++        'ã' => ('a', Some(TILDE), false),
++        'é' => ('e', Some(ACUTE), false),
++        'ê' => ('e', Some(CIRCUMFLEX), false),
++        'í' => ('i', Some(ACUTE), false),
++        'ó' => ('o', Some(ACUTE), false),
++        'ô' => ('o', Some(CIRCUMFLEX), false),
++        'õ' => ('o', Some(TILDE), false),
++        'ú' => ('u', Some(ACUTE), false),
++        'ü' => ('u', Some([0, 0b01010]), false),
++        'ç' => ('c', None, true),
++        'Á' | 'À' | 'Â' | 'Ã' => ('A', None, false),
++        'É' | 'Ê' => ('E', None, false),
++        'Í' => ('I', None, false),
++        'Ó' | 'Ô' | 'Õ' => ('O', None, false),
++        'Ú' => ('U', None, false),
++        'Ç' => ('C', None, true),
++        _ => return None,
++    };
++    let mut out = rows(base);
++    if let Some([a, b]) = mark {
++        out[0] = a;
++        out[1] = b;
++    }
++    if cedilla {
++        out[HEIGHT - 2] = CEDILLA[0];
++        out[HEIGHT - 1] = CEDILLA[1];
++    }
++    Some(out)
++}
++
+ /// The glyph of `c` smoothed to twice its size: `2 * HEIGHT` rows of
+ /// `2 * WIDTH` pixels, true where set.
+ pub(crate) fn glyph(c: char) -> [[bool; 2 * WIDTH]; 2 * HEIGHT] {
+diff --git a/crates/larp-gpu/src/overlay/perf.rs b/crates/larp-gpu/src/overlay/perf.rs
+index f2ad387..fb20bed 100644
+--- a/crates/larp-gpu/src/overlay/perf.rs
++++ b/crates/larp-gpu/src/overlay/perf.rs
+@@ -635,7 +635,7 @@ mod sampler {
+         let mut parts: Vec<(&str, u64, [u8; 3])> =
+             a.largest(Place::Card).into_iter().map(|(p, bytes)| (p.name(), bytes, colour(p))).collect();
+         if a.free[Place::Card as usize] > 0 {
+-            parts.push(("heaps' free space", a.free[Place::Card as usize], free));
++            parts.push(("livre nos heaps", a.free[Place::Card as usize], free));
+         }
+         parts.sort_by_key(|&(_, bytes, _)| std::cmp::Reverse(bytes));
+         let named = a.total(Place::Card);
+@@ -650,12 +650,12 @@ mod sampler {
+         rows.push(meter(stacked, Some(share(budget)), 4));
+         if unnamed > 0 {
+             let at = parts.iter().position(|p| p.1 < unnamed).unwrap_or(parts.len());
+-            parts.insert(at, ("named by no pool", unnamed, unnamed_c));
++            parts.insert(at, ("sem pool", unnamed, unnamed_c));
+         }
+         let small: u64 = parts.iter().filter(|p| p.1 < ROW_LEAST).map(|p| p.1).sum();
+         parts.retain(|p| p.1 >= ROW_LEAST);
+         if small > 0 {
+-            parts.push(("the smaller ones", small, other));
++            parts.push(("os menores", small, other));
+         }
+         for (name, bytes, c) in parts {
+             // The remainder's name in the panel's dim tone: its colour is
+@@ -712,9 +712,9 @@ mod sampler {
+             let mut rows = vec![Row { band: Band::Head, spans: head }];
+             if Size::of(self.toggles) == Size::Simple {
+                 if let Some([one, _, _]) = super::frame_lows(self.minute.iter().copied()) {
+-                    rows.push(line("1% low", rate_and_time(one), Tone::Value));
++                    rows.push(line("1% mín", rate_and_time(one), Tone::Value));
+                 } else {
+-                    rows.push(line("1% low", "-", Tone::Dim));
++                    rows.push(line("1% mín", "-", Tone::Dim));
+                 }
+                 return Panel { columns: COLUMNS, rows };
+             }
+@@ -741,18 +741,18 @@ mod sampler {
+             // slowest thousandth of them, each as the mean of those
+             // frames' times (at least one frame), and the longest.
+             if let Some([one, tenth, longest]) = super::frame_lows(self.minute.iter().copied()) {
+-                rows.push(line("1% low", rate_and_time(one), Tone::Value));
+-                rows.push(line("0.1% low", rate_and_time(tenth), Tone::Value));
+-                rows.push(line("longest", rate_and_time(longest), Tone::Dim));
++                rows.push(line("1% mín", rate_and_time(one), Tone::Value));
++                rows.push(line("0,1% mín", rate_and_time(tenth), Tone::Value));
++                rows.push(line("pior", rate_and_time(longest), Tone::Dim));
+             } else {
+-                for label in ["1% low", "0.1% low", "longest"] {
++                for label in ["1% mín", "0,1% mín", "pior"] {
+                     rows.push(line(label, "-", Tone::Dim));
+                 }
+             }
+             // The card's last second, from the frame line.
+             let [busy, copied] = [&BUSY, &COPIED].map(|v| f32::from_bits(v.load(Ordering::Relaxed)));
+             if !busy.is_nan() {
+-                rows.push(line("GPU", format!("{busy:.0}%  {copied:.0} MB/frame"), Tone::Value));
++                rows.push(line("GPU", format!("{busy:.0}%  {copied:.0} MB/quadro"), Tone::Value));
+             }
+             // The processors: this process's share of all of them, and the
+             // whole PC's (near 100% the PC is the limit, not the card).
+@@ -760,7 +760,7 @@ mod sampler {
+                 let tone = if pc >= 90.0 { Tone::Fixed } else { Tone::Value };
+                 rows.push(line("CPU", format!("{own:.0}%  PC {pc:.0}%"), tone));
+                 let tone = if busiest >= 90.0 { Tone::Fixed } else { Tone::Value };
+-                rows.push(line("busiest thread", format!("{busiest:.0}%"), tone));
++                rows.push(line("thread mais ocupada", format!("{busiest:.0}%"), tone));
+             }
+             // Memory: the process's private memory in the PC's physical
+             // memory (`crate::host::private_resident`); the card's own memory in
+@@ -775,7 +775,7 @@ mod sampler {
+                 rows.push(line("VRAM", format!("{:.1} / {:.1} / {:.1} GB", gb(g[0][1]), gb(target), gb(g[0][0])), over(g[0])));
+                 memory(&mut rows, g[0][0], g[0][1]);
+                 if g[1][1] >= 1 << 29 {
+-                    rows.push(line("shared", format!("{:.1} / {:.1} GB", gb(g[1][1]), gb(g[1][0])), over(g[1])));
++                    rows.push(line("compartilhada", format!("{:.1} / {:.1} GB", gb(g[1][1]), gb(g[1][0])), over(g[1])));
+                 }
+             }
+             // Host pipelines made and loaded so far; and, while any is being
+@@ -784,7 +784,7 @@ mod sampler {
+             let [made, loaded, making, waiting] = crate::pipeline::host_counts();
+             rows.push(line("pipelines", format!("{}", made + loaded), Tone::Value));
+             if waiting > 0 {
+-                rows.push(line("compiling", format!("{making} now, {} queued", waiting.saturating_sub(making)), Tone::Fixed));
++                rows.push(line("compilando", format!("{making} agora, {} fila", waiting.saturating_sub(making)), Tone::Fixed));
+             }
+             Panel { columns: COLUMNS, rows }
+         }
+diff --git a/crates/larp-gpu/src/pipeline/make.rs b/crates/larp-gpu/src/pipeline/make.rs
+index b54ec78..0aafadc 100644
+--- a/crates/larp-gpu/src/pipeline/make.rs
++++ b/crates/larp-gpu/src/pipeline/make.rs
+@@ -1154,7 +1154,7 @@ fn progress_panel(made: u64, of: u64) -> crate::overlay::Panel {
+             Row {
+                 band: Band::Plain,
+                 spans: vec![
+-                    Span { column: 0, text: "Compiling pipelines".into(), tone: Tone::Text },
++                    Span { column: 0, text: "Compilando pipelines".into(), tone: Tone::Text },
+                     Span { column: COLUMNS - count.len() as u16, text: count, tone: Tone::Value },
+                 ],
+             },
+diff --git a/crates/larp-hle/src/settings.rs b/crates/larp-hle/src/settings.rs
+index cd64681..205ab6c 100644
+--- a/crates/larp-hle/src/settings.rs
++++ b/crates/larp-hle/src/settings.rs
+@@ -24,6 +24,7 @@
+ 
+ mod file;
+ mod menu;
++mod pt;
+ 
+ use std::path::{Path, PathBuf};
+ use std::sync::Mutex;
+@@ -206,6 +207,8 @@ fn env(s: &Setting) -> Option<(String, f64)> {
+             "1" | "2" => Some(1.0),
+             "3" => Some(2.0),
+             "4" => Some(3.0),
++            "5" => Some(4.0),
++            "6" => Some(5.0),
+             t => s.choices.iter().find(|c| c.text.eq_ignore_ascii_case(t)).map(|c| c.value),
+         },
+         // One of the title's sizes, by its text (`2560x1440`).
+diff --git a/crates/larp-hle/src/settings/file.rs b/crates/larp-hle/src/settings/file.rs
+index b420108..279b3f2 100644
+--- a/crates/larp-hle/src/settings/file.rs
++++ b/crates/larp-hle/src/settings/file.rs
+@@ -135,9 +135,9 @@ pub(super) fn values(setting: &Setting) -> String {
+ /// When a change takes effect, as the file's comments and the menu say it.
+ pub(super) fn when(when: When) -> String {
+     match when {
+-        When::Now => "Takes effect at once.".into(),
+-        When::Reset => "Takes effect at once: the title makes its renderer's resources again.".into(),
+-        When::Start(why) => format!("Takes effect at the next start ({why})."),
++        When::Now => "Vale na hora.".into(),
++        When::Reset => "Vale na hora: o jogo recria os recursos do renderizador.".into(),
++        When::Start(why) => format!("Vale no próximo início ({why})."),
+     }
+ }
+ 
+diff --git a/crates/larp-hle/src/settings/menu.rs b/crates/larp-hle/src/settings/menu.rs
+index 8c43640..19e2393 100644
+--- a/crates/larp-hle/src/settings/menu.rs
++++ b/crates/larp-hle/src/settings/menu.rs
+@@ -13,7 +13,7 @@ use larp_gpu::overlay::{self, Band, Panel, Row, Span, Tone};
+ use crate::modules::gameinput::mnk;
+ use crate::vehicle::AutoCenterMode;
+ 
+-use super::{Pick, QUEUED, State, file, save, state};
++use super::{Pick, QUEUED, State, file, pt, save, state};
+ 
+ /// The menu's actions, as bits of what is held.
+ pub const UP: u32 = 1;
+@@ -210,25 +210,25 @@ pub fn input_with_keys(held: u32, anything: bool, raw_vks: &[u8]) -> bool {
+             s.menu.rebind_swallow = true;
+             let meta = mnk::CONTROLS[rb.control_idx];
+             if vk == 0x1B /* Esc */ {
+-                s.menu.note = Some("Rebind cancelled.".to_owned());
++                s.menu.note = Some("Troca de tecla cancelada.".to_owned());
+             } else if vk == 0x2E /* Delete */ {
+                 s.menu.note = Some(match mnk::set_binding(meta.key, None) {
+                     Ok(path) => format!(
+-                        "Cleared {} (saved {}).",
++                        "{} apagado (salvo em {}).",
+                         meta.label,
+                         path.file_name().and_then(|n| n.to_str()).unwrap_or("bindings.ini")
+                     ),
+-                    Err(e) => format!("Cleared {}, could not save ({e}).", meta.label),
++                    Err(e) => format!("{} apagado, não deu para salvar ({e}).", meta.label),
+                 });
+             } else {
+                 let name = mnk::vk_name(vk);
+                 s.menu.note = Some(match mnk::set_binding(meta.key, Some(vk)) {
+                     Ok(path) => format!(
+-                        "Bound {} -> {name} ({}).",
++                        "{} -> {name} ({}).",
+                         meta.label,
+                         path.file_name().and_then(|n| n.to_str()).unwrap_or("bindings.ini")
+                     ),
+-                    Err(e) => format!("Could not bind {} -> {name} ({e}).", meta.label),
++                    Err(e) => format!("Não deu para ligar {} -> {name} ({e}).", meta.label),
+                 });
+             }
+             show(s);
+@@ -452,7 +452,7 @@ fn apply_control_choice(s: &mut State, row: ControlRow, idx: usize) {
+     };
+     s.menu.note = Some(match res {
+         Ok(msg) => msg,
+-        Err(e) => format!("Could not save bindings.ini ({e})."),
++        Err(e) => format!("Não deu para salvar o bindings.ini ({e})."),
+     });
+ }
+ 
+@@ -487,7 +487,7 @@ fn act_on_controls(s: &mut State, act: u32) {
+         s.menu.page = (s.menu.page + 1) % PAGE_COUNT;
+     } else if act & CONFIRM != 0 {
+         if !mnk::enabled() {
+-            s.menu.note = Some("Mouse & Keyboard inactive (check Enabled=1 or bindings.ini syntax).".to_owned());
++            s.menu.note = Some("Mouse e teclado inativos (confira Enabled=1 ou o bindings.ini).".to_owned());
+             return;
+         }
+         match row {
+@@ -498,10 +498,10 @@ fn act_on_controls(s: &mut State, act: u32) {
+             ControlRow::ResetDefaults => {
+                 s.menu.note = Some(match mnk::reset_defaults() {
+                     Ok(p) => format!(
+-                        "Reset controls to defaults ({}).",
++                        "Controles de volta ao padrão ({}).",
+                         p.file_name().and_then(|n| n.to_str()).unwrap_or("bindings.ini")
+                     ),
+-                    Err(e) => format!("Could not reset bindings.ini ({e})."),
++                    Err(e) => format!("Não deu para restaurar o bindings.ini ({e})."),
+                 });
+             }
+             _ => s.menu.edit = Some(control_current_idx(row)),
+@@ -560,7 +560,7 @@ fn act_on(s: &mut State, act: u32) {
+         match s.opts[o].def.env.filter(|_| s.opts[o].env.is_some()) {
+             Some(var) => {
+                 s.menu.note = Some(format!(
+-                    "Fixed by {var} in the environment: not changed here."
++                    "Fixado por {var} no ambiente: não muda aqui."
+                 ))
+             }
+             None => s.menu.edit = Some(index(s.opts[o].wanted)),
+@@ -621,7 +621,7 @@ fn wrap(text: &str, width: usize) -> Vec<String> {
+     let mut lines = vec![String::new()];
+     for word in text.split_whitespace() {
+         let line = lines.last_mut().expect("one line at least");
+-        if !line.is_empty() && line.len() + 1 + word.len() > width {
++        if !line.is_empty() && line.chars().count() + 1 + word.chars().count() > width {
+             lines.push(word.to_owned());
+         } else {
+             if !line.is_empty() {
+@@ -647,23 +647,23 @@ fn rule() -> Row {
+ 
+ fn when_text(when: When) -> (&'static str, Tone) {
+     match when {
+-        When::Now => ("now", Tone::Now),
+-        When::Reset => ("now, resets", Tone::Now),
+-        When::Start(_) => ("next start", Tone::Later),
++        When::Now => ("agora", Tone::Now),
++        When::Reset => ("agora, recria", Tone::Now),
++        When::Start(_) => ("próx. início", Tone::Later),
+     }
+ }
+ 
+ fn title_bar(page: usize) -> Row {
+-    let mut title = vec![span(1, "Settings", Tone::Heading)];
+-    let mut column = 42;
+-    for (i, name) in ["Picture", "Untested", "Controls"].iter().enumerate() {
++    let mut title = vec![span(1, "Configurações", Tone::Heading)];
++    let mut column = 38;
++    for (i, name) in ["Imagem", "Não testado", "Controles"].iter().enumerate() {
+         let tone = if i == page { Tone::Value } else { Tone::Dim };
+         let text = if i == page {
+             format!("[{name}]")
+         } else {
+             format!(" {name} ")
+         };
+-        let width = text.len() as u16 + 1;
++        let width = text.chars().count() as u16 + 1;
+         title.push(span(column, text, tone));
+         column += width;
+     }
+@@ -673,73 +673,73 @@ fn title_bar(page: usize) -> Row {
+ fn control_row_view(r: ControlRow) -> (&'static str, String, &'static str, &'static str) {
+     match r {
+         ControlRow::AimSensitivity => (
+-            "Aim sensitivity",
++            "Sensibilidade da mira",
+             format!("{:.4}", mnk::aim_sensitivity()),
+-            "now",
+-            "1:1 native mouse sensitivity (rad/count). Hotkeys: [ / ] adjust live.",
++            "agora",
++            "Sensibilidade 1:1 do mouse (rad/contagem). Atalhos: [ e ] ajustam na hora.",
+         ),
+         ControlRow::StickSensitivity => (
+-            "Stick sensitivity",
++            "Sensibilidade do analógico",
+             format!("{:.3}", mnk::stick_sensitivity()),
+-            "now",
+-            "Mouse-to-right-stick speed (used on weapon wheel and Alt RightStickMouse).",
++            "agora",
++            "Velocidade do mouse como analógico direito (roda de armas e Alt RightStickMouse).",
+         ),
+         ControlRow::InvertY => (
+-            "Invert Y",
++            "Inverter Y",
+             if mnk::invert_y() { "on" } else { "off" }.to_owned(),
+-            "now",
+-            "Invert vertical 1:1 mouse aiming.",
++            "agora",
++            "Inverte o eixo vertical da mira 1:1 do mouse.",
+         ),
+         ControlRow::SprintMode => (
+-            "Sprint mode",
++            "Modo de corrida",
+             mnk::sprint_mode().as_str().to_owned(),
+-            "now",
+-            "Optional Auto-Sprint mode: tap (auto-tap A), holda (hold A), click/hold (LS for Standard FPS).",
++            "agora",
++            "Corrida automática opcional: tap (toca A sozinho), holda (segura A), click/hold (LS no FPS padrão).",
+         ),
+         ControlRow::KeyboardDriving => (
+-            "Keyboard driving",
++            "Dirigir no teclado",
+             if mnk::keyboard_driving_setting() { "on" } else { "off" }.to_owned(),
+-            "now",
+-            "W/S gas/brake, Shift/Ctrl lean, Space handbrake (boats keep jump), Q/E aircraft yaw. F5 toggles.",
++            "agora",
++            "W/S acelera/freia, Shift/Ctrl inclina, Espaço freio de mão (barcos pulam), Q/E guinada de avião. F5 alterna.",
+         ),
+         ControlRow::VehicleAutoCenter => (
+-            "Vehicle auto-center",
++            "Câmera do veículo centraliza",
+             match mnk::vehicle_auto_center_mode() {
+                 AutoCenterMode::Off => "off",
+                 AutoCenterMode::Auto => "auto (1.5s)",
+                 AutoCenterMode::On => "on",
+             }
+             .to_owned(),
+-            if crate::vehicle::auto_center_hook_active() { "now" } else { "next start" },
+-            "Vehicle follow camera: auto (1.5s mouse hold), off (never), or on (stock). F8 cycles live.",
++            if crate::vehicle::auto_center_hook_active() { "agora" } else { "próx. início" },
++            "Câmera que segue o veículo: auto (1,5s sem mexer o mouse), desligado (nunca) ou ligado (original). F8 troca.",
+         ),
+         ControlRow::NativeActions => (
+-            "Native PC actions",
++            "Ações nativas de PC",
+             if mnk::native_actions_enabled() { "on" } else { "off" }.to_owned(),
+-            "now",
+-            "Surgical GTA VI native controls: wheel weapon switch, H headlights, G quick-throw, X shoulder, Ctrl dive, RMB car aim.",
++            "agora",
++            "Controles de PC: rodinha troca arma, H farol, G arremesso, X ombro, Ctrl mergulho, botão direito mira no carro.",
+         ),
+         ControlRow::WheelWeaponSwitch => (
+-            "Wheel weapon switch",
++            "Rodinha troca arma",
+             if mnk::wheel_weapon_switch_enabled() { "on" } else { "off" }.to_owned(),
+-            "now",
+-            "Scroll wheel cycles weapons on foot and items inside Weapon Wheel (Map zoom and Menus unaffected).",
++            "agora",
++            "A rodinha do mouse troca as armas a pé e os itens da roda de armas (zoom do mapa e menus não mudam).",
+         ),
+         ControlRow::PromptStyle => (
+-            "Button prompts",
++            "Ícones de botões",
+             mnk::prompt_mode().as_str().to_owned(),
+-            "next start",
+-            "On-screen icon style: auto (PC key caps with bindings.ini), keys, xbox, or playstation.",
++            "próx. início",
++            "Estilo dos ícones na tela: auto (teclas do PC pelo bindings.ini), keys, xbox ou playstation.",
+         ),
+         ControlRow::Bind(i) => {
+             let m = mnk::CONTROLS[i];
+-            (m.label, mnk::format_binding(m.key), "rebind", m.about)
++            (m.label, mnk::format_binding(m.key), "trocar", m.about)
+         }
+         ControlRow::ResetDefaults => (
+-            "Reset controls to defaults",
+-            "press Enter".to_owned(),
+-            "now",
+-            "Restore all default Mouse & Keyboard settings and bindings in bindings.ini.",
++            "Restaurar controles padrão",
++            "aperte Enter".to_owned(),
++            "agora",
++            "Volta todas as opções e teclas de mouse e teclado ao padrão no bindings.ini.",
+         ),
+     }
+ }
+@@ -753,7 +753,7 @@ fn show_controls(s: &State) {
+     rows.push(row(
+         Band::Plain,
+         vec![
+-            span(1, "Live Mouse & Keyboard (set in-game Controls preset to Classic).", Tone::Dim),
++            span(1, "Mouse e teclado ao vivo (no jogo, use o preset de controle Clássico).", Tone::Dim),
+             span(WHEN_AT + 6, format!("{}/{}", at + 1, list.len()), Tone::Dim),
+         ],
+     ));
+@@ -767,17 +767,18 @@ fn show_controls(s: &State) {
+         let selected = top + slot == at;
+         let (label, value, when, _) = control_row_view(item);
+         let label_tone = if selected { Tone::Heading } else { Tone::Text };
++        let value = pt::shown(value);
+         let when_tone = match when {
+-            "next start" => Tone::Later,
+-            "rebind" => Tone::Dim,
++            "próx. início" => Tone::Later,
++            "trocar" => Tone::Dim,
+             _ => Tone::Now,
+         };
+         let mut spans = vec![span(LABEL_AT, label, label_tone)];
+         if selected && s.menu.rebind.is_some() {
+-            spans.push(span(VALUE_AT, "[ Press key... ]", Tone::Later));
+-            spans.push(span(WHEN_AT, "listening", Tone::Later));
++            spans.push(span(VALUE_AT, "[ Aperte a tecla... ]", Tone::Later));
++            spans.push(span(WHEN_AT, "ouvindo", Tone::Later));
+         } else if let Some(e) = s.menu.edit.filter(|_| selected) {
+-            spans.push(span(VALUE_AT, format!("< {} >", control_choice_text(item, e)), Tone::Value));
++            spans.push(span(VALUE_AT, format!("< {} >", pt::shown(control_choice_text(item, e))), Tone::Value));
+             spans.push(span(WHEN_AT, when, when_tone));
+         } else {
+             spans.push(span(VALUE_AT, value, Tone::Value));
+@@ -795,11 +796,11 @@ fn show_controls(s: &State) {
+     }
+ 
+     let effect_text = if s.menu.rebind.is_some() {
+-        "Press any keyboard key or Mouse1..Mouse5 to bind. Esc cancels; Delete clears.".to_owned()
++        "Aperte uma tecla ou Mouse1..Mouse5 para ligar. Esc cancela; Delete apaga.".to_owned()
+     } else if let Some(ControlRow::Bind(i)) = list.get(at).copied() {
+-        format!("Default: {}. Applies immediately and saves to bindings.ini.", mnk::CONTROLS[i].default_text)
++        format!("Padrão: {}. Vale na hora e salva no bindings.ini.", mnk::CONTROLS[i].default_text)
+     } else {
+-        "Applies immediately and saves to bindings.ini. Hotkeys: F5 on-foot, F6 cursor, F8 auto-center, [/] sens.".to_owned()
++        "Vale na hora e salva no bindings.ini. Atalhos: F5 a pé, F6 cursor, F8 centralizar, [/] sensibilidade.".to_owned()
+     };
+     let mut effect = wrap(&effect_text, (COLUMNS - 2) as usize);
+     effect.resize(EFFECT_ROWS, String::new());
+@@ -811,8 +812,8 @@ fn show_controls(s: &State) {
+     }
+ 
+     let status = s.menu.note.clone().unwrap_or_else(|| match mnk::bindings_path() {
+-        Some(p) => format!("File: {}", p.display()),
+-        None => "Inactive: Mouse & Keyboard disabled (LARP_MNK=0, Enabled=0, or invalid bindings.ini).".to_owned(),
++        Some(p) => format!("Arquivo: {}", p.display()),
++        None => "Inativo: mouse e teclado desligados (LARP_MNK=0, Enabled=0 ou bindings.ini inválido).".to_owned(),
+     });
+     let max_status = (COLUMNS - 2) as usize;
+     let status = if status.chars().count() > max_status {
+@@ -831,11 +832,11 @@ fn show_controls(s: &State) {
+     rows.push(row(Band::Plain, vec![span(1, status, Tone::Later)]));
+     rows.push(rule());
+     let hints = if s.menu.rebind.is_some() {
+-        "Press key or Mouse1-5   Esc cancel   Delete clear"
++        "Aperte tecla ou Mouse1-5   Esc cancela   Delete apaga"
+     } else if s.menu.edit.is_some() {
+-        "Left/Right choose   A/Enter set   B/Esc cancel"
++        "Esq/Dir escolhe   A/Enter confirma   B/Esc cancela"
+     } else {
+-        "Up/Down move  Left/Right tab  Enter edit/rebind  Esc close  F10 hide"
++        "Cima/Baixo move  Esq/Dir aba  Enter edita/troca  Esc fecha  F10 esconde"
+     };
+     rows.push(row(Band::Plain, vec![span(1, hints, Tone::Dim)]));
+     overlay::show(Panel { columns: COLUMNS, rows });
+@@ -854,8 +855,8 @@ fn show(s: &State) {
+     let mut rows = Vec::new();
+     rows.push(title_bar(page));
+     let about_page = match PAGES[page] {
+-        Page::Picture => "Read in the title's code.",
+-        Page::Untested => "Read by the title; their effect on this host is not known.",
++        Page::Picture => "Lidas no código do jogo.",
++        Page::Untested => "Lidas pelo jogo; o efeito delas aqui não é conhecido.",
+     };
+     rows.push(row(
+         Band::Plain,
+@@ -873,23 +874,23 @@ fn show(s: &State) {
+         let opt = &s.opts[o];
+         let selected = top + slot == at;
+         let label_tone = if selected { Tone::Heading } else { Tone::Text };
+-        let mut spans = vec![span(LABEL_AT, opt.def.label, label_tone)];
++        let mut spans = vec![span(LABEL_AT, pt::label(opt.def.key, opt.def.label), label_tone)];
+         match (&opt.env, s.menu.edit.filter(|_| selected)) {
+             (Some((text, _)), _) => {
+                 spans.push(span(VALUE_AT, text.clone(), Tone::Fixed));
+-                spans.push(span(WHEN_AT, "environment", Tone::Fixed));
++                spans.push(span(WHEN_AT, "ambiente", Tone::Fixed));
+             }
+             (None, Some(e)) => {
+                 spans.push(span(
+                     VALUE_AT,
+-                    format!("< {} >", opt.text(pick(e))),
++                    format!("< {} >", pt::shown(opt.text(pick(e)))),
+                     Tone::Value,
+                 ));
+                 let (w, t) = when_text(opt.when(s.live));
+                 spans.push(span(WHEN_AT, w, t));
+             }
+             (None, None) => {
+-                spans.push(span(VALUE_AT, opt.text(opt.wanted), Tone::Value));
++                spans.push(span(VALUE_AT, pt::shown(opt.text(opt.wanted)), Tone::Value));
+                 let (w, t) = when_text(opt.when(s.live));
+                 spans.push(span(WHEN_AT, w, t));
+             }
+@@ -905,7 +906,7 @@ fn show(s: &State) {
+     }
+     rows.push(rule());
+     let selected = list.get(at).map(|&o| &s.opts[o]);
+-    let mut about = selected.map_or_else(Vec::new, |o| wrap(o.def.about, (COLUMNS - 2) as usize));
++    let mut about = selected.map_or_else(Vec::new, |o| wrap(pt::about(o.def.key, o.def.about), (COLUMNS - 2) as usize));
+     about.resize(ABOUT_ROWS, String::new());
+     for line in about.into_iter().take(ABOUT_ROWS) {
+         rows.push(row(Band::Plain, vec![span(1, line, Tone::Text)]));
+@@ -913,7 +914,7 @@ fn show(s: &State) {
+     let (effect, effect_tone, state_line) = match selected {
+         Some(o) => match (&o.env, o.def.env) {
+             (Some((text, _)), Some(var)) => (
+-                format!("Fixed by {var}={text} in the environment; the file's value is not used."),
++                format!("Fixado por {var}={text} no ambiente; o valor do arquivo não é usado."),
+                 Tone::Fixed,
+                 String::new(),
+             ),
+@@ -925,9 +926,9 @@ fn show(s: &State) {
+                     Tone::Later
+                 };
+                 let running = if o.wanted != o.running && !matches!(when, When::Now | When::Reset) {
+-                    format!("This run: {}.", o.text(o.running))
++                    format!("Nesta sessão: {}.", pt::shown(o.text(o.running)))
+                 } else {
+-                    super::ours_status(o.def.target)
++                    pt::status(super::ours_status(o.def.target))
+                 };
+                 (file::when(when), tone, running)
+             }
+@@ -947,16 +948,16 @@ fn show(s: &State) {
+             Band::Plain,
+             vec![span(
+                 1,
+-                "No hooks for this build: the title's settings are not changed.",
++                "Sem ganchos para esta versão: as opções do jogo não mudam.",
+                 Tone::Fixed,
+             )],
+         );
+     }
+     rows.push(rule());
+     let hints = if s.menu.edit.is_some() {
+-        "Left/Right choose   A/Enter set   B/Esc cancel"
++        "Esq/Dir escolhe   A/Enter confirma   B/Esc cancela"
+     } else {
+-        "Up/Down move   Left/Right page   A/Enter change   B/Esc close   F10 hide"
++        "Cima/Baixo move   Esq/Dir página   A/Enter muda   B/Esc fecha   F10 esconde"
+     };
+     rows.push(row(Band::Plain, vec![span(1, hints, Tone::Dim)]));
+     overlay::show(Panel {

@@ -1,35 +1,33 @@
-<p align="center"><img src="bin/assets/logo.png" alt="StivenLarp" width="460"></p>
+<p align="center"><img src="bin/assets/logo.png" alt="StivenLVDK" width="460"></p>
 
-# StivenLarp
+# StivenLVDK
 
 > [!IMPORTANT]
-> **Para jogar, baixe o `StivenLarp-vX.Y.zip` em [Releases](https://github.com/Stiven0101/StivenLarpVI/releases/latest)**, na parte *Assets*.
-> O botão verde **Code → Download ZIP** e o *Source code* trazem só o código-fonte, **sem o `larp.exe` e as DLLs**, e o jogo não abre.
+> **Para jogar, baixe o `StivenLVDK-vX.Y.zip` em [Releases](https://github.com/Stiven0101/StivenLarpVI/releases/latest)**, na parte *Assets*.
+> O botão verde **Code → Download ZIP** e o *Source code* trazem só o código-fonte, **sem o `vodka.exe` e as DLLs**, e o jogo não abre.
 
-**StivenLarp é um fork do [Larp (LarpCity)](https://github.com/larpcity/larp), adaptado para placas RTX 3000 (com o MFG Super Motion) e AMD (MVFG e FSR 3 FG).**
+**StivenLVDK reúne as melhores features do Larp e do VODKA em uma coisa só, otimizada e toda em português, com a geração de quadros liberada em até 6x nas placas RTX 2000 e 3000.**
 
-Traz um launcher próprio, em preto e rosa, onde você escolhe o gerador de quadros, o multiplicador e o console antes de jogar, e configurações já ajustadas para rodar liso em placas intermediárias.
+Feito para RTX séries 2000/3000/4000/5000, com suporte AMD. Traz um launcher próprio, em preto e rosa, onde você escolhe o gerador de quadros, o multiplicador e o console, e ajusta todas as opções gráficas antes de jogar.
 
 > **Não inclui arquivos do jogo.** Você precisa da sua própria pasta do jogo (a que tem `game_scarlett_master.exe`).
 
-## Download
-
-Baixe o `.zip` em **[Releases](../../releases)**. É o pacote completo e pronto para jogar. Este repositório guarda só os arquivos de texto (launcher, scripts e configurações). Os binários (larp.exe e as DLLs da NVIDIA e da AMD) vão na Release.
-
 ## Como jogar
 
-1. Extraia o `.zip` em qualquer pasta.
-2. Abra **`StivenLarp Launcher.exe`**. Na primeira vez ele pede a pasta do jogo.
+1. Extraia o `StivenLVDK-vX.Y.zip` em qualquer pasta.
+2. Abra **`StivenLVDK Launcher.exe`**. Na primeira vez ele pede a pasta do jogo.
 3. Escolha o gerador de quadros, o multiplicador e Series S ou X, e clique em **JOGAR**.
-4. Na primeira abertura o jogo compila os shaders e cria a pasta `cache\`. Essa vez demora (cerca de 11 minutos numa RTX 3060, de 30 a 60 em PCs mais fracos) e engasga mais; depois fica normal. Atualizar para uma versão com `larp.exe` novo, como a v1.4, também refaz essa compilação uma vez.
+4. Na primeira abertura o jogo compila os shaders ("Compilando pipelines"). Essa vez demora e engasga mais; depois fica normal.
 
-### Atualizar sem baixar tudo de novo
+Dentro do jogo: **F10** abre as configurações (em português) e **F9** mostra FPS e memória.
 
-Quem já tem uma versão anterior baixa só o **`StivenLarp-update-vX.Y.zip`** da Release (poucos KB), fecha o jogo e o launcher, e copia o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta StivenLarp, substituindo os arquivos. Saves, cache de shaders e a pasta do jogo continuam.
+### Atualizar da StivenLarp v1.x
+
+A v2.0 troca o núcleo (sai o `larp.exe`, entra o `vodka.exe`). Baixe o **`StivenLVDK-update-v2.0.zip`** e siga o `COMO-ATUALIZAR.txt` que vem dentro dele: ele lista o que apagar da versão antiga antes de copiar os arquivos novos. Saves e configurações continuam. Ou baixe o pacote completo numa pasta nova e copie para ela a sua pasta `data\` e o `game-dir.txt`.
 
 ### Se algo der errado
 
-O jogo grava `logs\play.log` a cada abertura. Mande esse arquivo para quem for te ajudar.
+O jogo grava logs na pasta `logs\` a cada abertura. Mande essa pasta para quem for te ajudar.
 
 O Windows pode avisar na primeira vez, porque o `.exe` não tem assinatura digital. Clique em *Mais informações* e depois em *Executar assim mesmo*.
 
@@ -37,37 +35,44 @@ O Windows pode avisar na primeira vez, porque o `.exe` não tem assinatura digit
 
 | Opção | Placas | Multiplicador |
 |---|---|---|
-| **MFG Super Motion** (recomendado): DLSS Frame Generation liberado pelo dlssg_sm86 | NVIDIA RTX 20 e 30 | 2x a 6x (3x recomendado) |
-| &nbsp;&nbsp;Estilo *Fluidez alta, com imagem mais limpa* (recomendado) | Preset A (modelo completo), imagem mais definida | |
+| **MFG Super Motion** (recomendado): DLSS Frame Generation liberado pelo dlssg_sm86 | NVIDIA RTX 20 e 30 | 2x a 6x (4x recomendado) |
+| &nbsp;&nbsp;Estilo *Fluidez alta, imagem mais limpa* (recomendado) | Preset A (modelo completo) | |
 | &nbsp;&nbsp;Estilo *Fluidez Máxima* | Preset C (FG Lite), movimento mais liso | |
-| **DLSS FG nativo**: Streamline da NVIDIA, sem mod | RTX 40 e 50 | RTX 50 até 6x, RTX 40 2x |
-| **MVFG**: gerador do próprio Larp | qualquer placa | até 6x |
+| **DLSS FG nativo**: o Frame Generation da própria placa, sem mods. A melhor opção para quem tem RTX 40/50 | RTX 40 e 50 | RTX 50 até 4x, RTX 40 2x |
 | **FSR 3 FG** | qualquer placa (AMD incluída) | 2x |
 
-O launcher detecta a placa e desativa o que ela não suporta. Numa AMD, por exemplo, ele já abre no MVFG.
+O launcher detecta a placa e desativa o que ela não suporta.
+
+## Gráficos Avançados
+
+No launcher, a aba **Gráficos Avançados** traz as mesmas opções gráficas do F10 (resolução, upscaler, sombras, texturas, água…), separadas em abas por categoria. Cada mudança é salva na hora no `data\7952987A\settings.ini`, que é o mesmo arquivo que o jogo e o F10 usam.
 
 ## Requisitos
 
-- Windows 10 (2004 ou mais novo) ou Windows 11.
-- Para o MFG Super Motion: NVIDIA RTX 20 ou 30, driver recente e **Agendamento de GPU acelerado por hardware ligado** (Configurações > Sistema > Vídeo > Gráficos, depois reinicie o PC). Sem ele a NVIDIA não liga o DLSS Frame Generation e o MFG Super Motion não carrega. O launcher avisa se estiver desligado.
+- Windows 10 (2004 ou mais novo) ou Windows 11, e um processador com AVX2.
+- Para o MFG Super Motion: NVIDIA RTX 20 ou 30, driver recente e **Agendamento de GPU acelerado por hardware ligado** (Configurações > Sistema > Vídeo > Gráficos, depois reinicie o PC). O launcher avisa se estiver desligado.
 - 16 GB de RAM funcionam, mas ficam no limite: feche navegador e Discord antes de jogar.
+- Dica: no Painel de Controle da NVIDIA, aumente o *Tamanho do cache do sombreador* para 10 GB ou Ilimitado.
 
-## O que muda em relação ao Larp
+## O que tem aqui
 
-- Launcher gráfico (`bin/launcher.ps1`), aberto por `StivenLarp Launcher.exe` (fonte em `bin/assets/launcher-exe.cs`).
-- Modos de frame generation em `bin/launch.ps1`: `-Sm86` (MFG Super Motion), `-NativeFg` (Streamline nativo) e `-Mvfg`.
-- Configurações otimizadas em `data/7952987A/settings.ini` (1080p, upscaler em desempenho, LOD e grama 0.5, Reflex boost), com menos engasgos de shader e de RAM.
-- Título da janela "StivenLarp (LarpCity v1.2.4)": o `larp.exe` da Release é o do [LarpCity v1.2.4](https://github.com/larpcity/larp/releases/tag/v1.2.4) com o patch de `tools/patch_title.js` (`node tools/patch_title.js larp.exe`). Fora o título, é o mesmo exe.
-- "Restaurar padrão" no launcher, que volta as configurações do StivenLarp.
+- Launcher gráfico (`bin/launcher.ps1`), aberto por `StivenLVDK Launcher.exe` (fonte em `bin/assets/launcher-exe.cs`).
+- `bin/launch.ps1`: abre o `vodka.exe` com o gerador escolhido e o tema rosa do menu.
+- `bin/vodka.exe` (na Release): o [VODKA v0.5.4](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
+- Configurações otimizadas em `data/7952987A/settings.ini`, e "Restaurar padrão" no launcher para voltar a elas.
 
 ## Créditos
 
-- **Larp (LarpCity)**, o projeto original, código aberto (GPL-3.0-or-later): <https://github.com/larpcity/larp>
+Feito por **Stiven Melo**, fã da franquia Grand Theft Auto desde 2006.
+
+- **VODKA**, de skuza, código aberto (GPL-3.0): <https://github.com/skuza-oss/vodka>
+- **Larp (LarpCity)**, o projeto que deu origem a tudo, código aberto (GPL-3.0-or-later): <https://github.com/larpcity/larp>
 - **MFG Super Motion / dlssg_sm86**, de sdli1995, licença MIT (`bin/sm86/licencas/`).
+- **VI-Ultrawide**, de outcome, incluído no VODKA.
 - **NVIDIA Streamline e DLSS**, da NVIDIA. **AMD FidelityFX (FSR)**, da AMD.
 
 ## Licença
 
-GPL-3.0-or-later, a mesma do Larp (veja `LICENSE`). Os componentes de terceiros seguem as próprias licenças.
+GPL-3.0, a mesma do VODKA e do Larp (veja `LICENSE`). Os componentes de terceiros seguem as próprias licenças.
 
 Projeto de fã, sem nenhuma ligação com a Rockstar Games ou a Take-Two Interactive.
