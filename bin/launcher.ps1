@@ -8,7 +8,7 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '2.5'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$appVersion  = '2.6'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
 $releasesUrl = 'https://github.com/Stiven0101/StivenLVDK/releases/latest'
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '4x'; preset = 'A' }
@@ -260,6 +260,14 @@ if (Test-Path $stateFile) {
         <StackPanel>
           <TextBlock Text="Jogar" FontSize="30" FontWeight="Bold"/>
           <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,4,0,20" Text="Feito para RTX séries 2000/3000/4000/5000. Escolha como jogar e clique em JOGAR. O F10 dentro do jogo ajusta o resto na hora."/>
+          <!-- ETAPA 74: aviso para placas que nao sao NVIDIA (o VODKA nao da suporte) -->
+          <Border x:Name="GpuWarn" Background="#2A0F18" BorderBrush="#FF2E88" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="Sua placa de vídeo não é suportada" FontSize="15" FontWeight="SemiBold" Foreground="#FF8CC2"/>
+              <TextBlock x:Name="GpuWarnText" Style="{StaticResource Hint}" FontSize="13"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13"><Run Text="Para AMD, o VODKA recomenda a versão do LarpCity: "/><Hyperlink x:Name="GpuWarnLink" NavigateUri="https://github.com/larpcity/larp/releases" Foreground="#FF8CC2">github.com/larpcity/larp/releases</Hyperlink></TextBlock>
+            </StackPanel>
+          </Border>
 
           <!-- geracao de quadros -->
           <Border Style="{StaticResource Panel}">
@@ -736,6 +744,7 @@ $multButtons = @($ui.MultPanel.Children)
 
 # placa de video: o DLSS FG nativo precisa de RTX 40/50; o MFG Super Motion, de NVIDIA (feito para RTX 20/30)
 $gpuNames = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) -join ' / '
+if ($env:STIVENLARP_LAUNCHER_SNAPSHOT -and $env:STIVENLARP_LAUNCHER_FAKE_GPU) { $gpuNames = $env:STIVENLARP_LAUNCHER_FAKE_GPU }   # so para conferir o visual
 $gpu = @{
     Name   = $gpuNames
     Nvidia = $gpuNames -match 'NVIDIA'
@@ -748,7 +757,13 @@ if (-not ($gpu.Rtx40 -or $gpu.Rtx50)) {
 }
 if (-not $gpu.Nvidia) {
     $ui.ModeDlss.IsEnabled = $false
-    $ui.ModeDlss.ToolTip = "O MFG Super Motion usa o DLSS da NVIDIA. Sua placa: $($gpu.Name). Use o FSR."
+    $ui.ModeDlss.ToolTip = "O MFG Super Motion usa o DLSS da NVIDIA. Sua placa: $($gpu.Name)."
+}
+# ETAPA 74: o VODKA so da suporte a NVIDIA. Se o Windows nao disser o nome da placa, nao avisa.
+$gpuUnsupported = [bool]$gpu.Name -and -not $gpu.Nvidia
+if ($gpuUnsupported) {
+    $win.FindName('GpuWarnText').Text = "Sua placa: $($gpu.Name). O StivenLVDK é só para NVIDIA RTX. Em outras placas o jogo costuma fechar sozinho ao compilar os shaders, com qualquer gerador de quadros."
+    $win.FindName('GpuWarn').Visibility = 'Visible'
 }
 
 function Get-Mode { if ($ui.ModeDlss.IsChecked) { 'dlss' } elseif ($ui.ModeNative.IsChecked) { 'native' } elseif ($ui.ModeFsr.IsChecked) { 'fsr' } else { 'mvfg' } }
@@ -1044,6 +1059,10 @@ $ui.BtnPlay.Add_Click({
             return
         }
         if (-not (Get-GameDir)) { Show-GameDir; return }
+        if ($gpuUnsupported) {
+            $msg = "Sua placa ($($gpu.Name)) não é suportada: o StivenLVDK é só para NVIDIA RTX, e o jogo deve fechar sozinho.`n`nTentar abrir assim mesmo?"
+            if ([Windows.MessageBox]::Show($msg, 'StivenLVDK', 'YesNo', 'Warning', 'No') -ne 'Yes') { return }
+        }
         $mode = Get-Mode; $mult = Get-Mult
         # ETAPA 27: o DLSS Frame Generation (MFG Super Motion e o nativo) exige o Agendamento de GPU do Windows
         if ($mode -in 'dlss', 'native') {

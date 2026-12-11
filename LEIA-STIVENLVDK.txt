@@ -24,7 +24,7 @@ GERADORES DE QUADROS (no launcher)
       (Configuracoes > Sistema > Video > Graficos) e reiniciar o PC. Sem ele o MFG Super Motion nao carrega.
       O launcher avisa se estiver desligado.
   DLSS FG nativo - so RTX 40/50, sem mod (Streamline da NVIDIA). RTX 50 ate 4x, RTX 40 2x.
-  FSR 3 FG       - o gerador da AMD (FSR), 2x.
+  FSR 3 FG       - o gerador da AMD (FSR), 2x. Tambem so em NVIDIA: placas AMD nao sao suportadas.
   Console: Series S (mais leve, recomendado) ou Series X.
 
 GRAFICOS AVANCADOS (no launcher)
