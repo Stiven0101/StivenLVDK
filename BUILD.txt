@@ -1,13 +1,14 @@
-StivenLVDK v2.1 - Windows (NVIDIA RTX 20/30/40/50 + AMD)
+StivenLVDK v2.2 - Windows (NVIDIA RTX 20/30/40/50)
 
-Nucleo: bin\vodka.exe = VODKA v0.5.4 (skuza, GPL-3.0) compilado pelo StivenLVDK.
-  Fonte original: https://github.com/skuza-oss/vodka  (commit 901ec6ca149c3440dbd732abfc98f64d00438ffe)
+Nucleo: bin\vodka.exe = VODKA v0.5.5 (skuza, GPL-3.0) compilado pelo StivenLVDK.
+  Fonte original: https://github.com/skuza-oss/vodka  (commit 8c65543e1b02bdb7c3c84e28a6f285f5685c7121)
   Mudancas do StivenLVDK: bin\licencas-vodka\fonte-stivenlarp\ (stivenlarp-6x-ptbr.patch + pt.rs + look.rs)
     - geracao de quadros liberada ate 6x (o VODKA oficial vai ate 4x);
     - menu F10, painel F9 e aviso de compilacao em portugues;
-    - titulo da janela "StivenLVDK";
+    - titulo da janela "StivenLVDK"; painel F9 com o FPS da geracao de quadros em destaque;
+    - controle: teclas virtuais do controle ignoradas no teclado, controle ligado com prioridade nos botoes e cursor escondido;
     - menu F10 com o visual novo do Larp v1.2.4 (look.rs + passe de mistura do overlay, GPL; github.com/larpcity/larp).
-  Nada de qualidade de imagem foi alterado. Os shaders de bin\shader-replace sao os oficiais do VODKA v0.5.4.
+  Nada de qualidade de imagem foi alterado. Os shaders de bin\shader-replace sao os oficiais do VODKA v0.5.5.
   Compilado com Rust 1.98.1, RUSTFLAGS=-C target-cpu=x86-64-v3 (CPU com AVX2), LTO fat, 1 codegen unit.
 
 Gerador MFG Super Motion: bin\sm86 (dlssg_sm86, MIT, github.com/sdli1995/dlssg_for_sm86).

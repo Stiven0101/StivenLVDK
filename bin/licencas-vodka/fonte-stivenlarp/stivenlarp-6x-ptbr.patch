@@ -1,8 +1,8 @@
-﻿diff --git a/crates/larp-game/src/settings.rs b/crates/larp-game/src/settings.rs
-index 163c5b8..20a3518 100644
+diff --git a/crates/larp-game/src/settings.rs b/crates/larp-game/src/settings.rs
+index fa16736..40ffa09 100644
 --- a/crates/larp-game/src/settings.rs
 +++ b/crates/larp-game/src/settings.rs
-@@ -422,7 +422,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -480,7 +480,7 @@ pub const SETTINGS: &[Setting] = &[
          label: "Frame generation",
          about: "Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.",
          target: Target::FrameGeneration,
@@ -12,7 +12,7 @@ index 163c5b8..20a3518 100644
          env: Some("LARP_FRAME_GENERATION"),
      },
 diff --git a/crates/larp-gpu/src/dlssfg.rs b/crates/larp-gpu/src/dlssfg.rs
-index b8ad657..e978dab 100644
+index ec9b5a7..7110f12 100644
 --- a/crates/larp-gpu/src/dlssfg.rs
 +++ b/crates/larp-gpu/src/dlssfg.rs
 @@ -94,8 +94,8 @@ use windows::core::Interface;
@@ -26,7 +26,7 @@ index b8ad657..e978dab 100644
  
  /// The state our input copies are in between the lists that use them.
  const INPUT_REST: D3D12_RESOURCE_STATES = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
-@@ -436,7 +436,7 @@ fn available_dlss() -> Result<u32, String> {
+@@ -446,7 +446,7 @@ fn available_dlss() -> Result<u32, String> {
      if CAMERA_SOURCE.get().is_none() {
          return Err(NO_CAMERA_HOOK.to_owned());
      }
@@ -36,7 +36,7 @@ index b8ad657..e978dab 100644
          return Ok(MOST_GENERATED);
      }
 diff --git a/crates/larp-gpu/src/host.rs b/crates/larp-gpu/src/host.rs
-index b1bedef..0f0d8c9 100644
+index b1bedef..1557926 100644
 --- a/crates/larp-gpu/src/host.rs
 +++ b/crates/larp-gpu/src/host.rs
 @@ -14319,7 +14319,7 @@ impl Meter {
@@ -48,8 +48,16 @@ index b1bedef..0f0d8c9 100644
          let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
          text.push(0);
          // Setting the text waits for the window's thread (a title thread,
+@@ -14776,6 +14776,7 @@ fn title_window() -> Option<HWND> {
+ /// The window the swap chain shows the picture in; 0 before there is one.
+ static SHOWN_IN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+ 
++
+ /// The DPI of the monitor the picture's window is on, and the height of the
+ /// window's client area in that monitor's pixels: for the size of what the
+ /// layer draws over the picture (`crate::overlay`). Asked as a thread that
 diff --git a/crates/larp-gpu/src/overlay.rs b/crates/larp-gpu/src/overlay.rs
-index e929496..2e52d15 100644
+index e929496..2278367 100644
 --- a/crates/larp-gpu/src/overlay.rs
 +++ b/crates/larp-gpu/src/overlay.rs
 @@ -104,7 +104,19 @@ const PLACES: [Place; 3] = [Place::Middle, Place::Corner, Place::Top];
@@ -97,7 +105,15 @@ index e929496..2e52d15 100644
  /// Shows no panel in the middle from the next present on.
  pub fn hide() {
      take_away(Place::Middle);
-@@ -486,6 +508,9 @@ pub(crate) struct Picture {
+@@ -417,6 +439,7 @@ pub(crate) fn accent_rgb() -> [u8; 3] {
+     palette().accent
+ }
+ 
++#[allow(dead_code)] // StivenLVDK: o painel F9 nao usa mais (o FPS gerado fica grande)
+ pub(crate) fn ok_rgb() -> [u8; 3] {
+     palette().ok
+ }
+@@ -486,6 +509,9 @@ pub(crate) struct Picture {
      pub(crate) width: u32,
      pub(crate) height: u32,
      pub(crate) pixels: Vec<[u8; 3]>,
@@ -107,7 +123,7 @@ index e929496..2e52d15 100644
  }
  
  /// Draws `panel` as `look` has it. An edge is its place before scaling
-@@ -638,6 +663,7 @@ fn raster(panel: &Panel, look: Look) -> Picture {
+@@ -638,6 +664,7 @@ fn raster(panel: &Panel, look: Look) -> Picture {
          width,
          height,
          pixels,
@@ -115,7 +131,7 @@ index e929496..2e52d15 100644
      }
  }
  
-@@ -729,7 +755,12 @@ pub(crate) unsafe fn encode(picture: &Picture, texel: Texel, to: *mut u8, pitch:
+@@ -729,7 +756,12 @@ pub(crate) unsafe fn encode(picture: &Picture, texel: Texel, to: *mut u8, pitch:
  /// was drawn with (`look_of` gives it, or none if the panel does not fit),
  /// unless it is the one numbered `drawn`. Drawn outside the place's lock,
  /// which [`show`] takes.
@@ -129,7 +145,7 @@ index e929496..2e52d15 100644
      let (number, panel) = {
          let panel = SLOTS[place as usize].panel.lock().unwrap_or_else(|e| e.into_inner());
          let (number, panel) = panel.as_ref()?;
-@@ -738,13 +769,211 @@ fn picture(place: Place, drawn: u64, look_of: impl FnOnce(&Panel) -> Option<Look
+@@ -738,13 +770,211 @@ fn picture(place: Place, drawn: u64, look_of: impl FnOnce(&Panel) -> Option<Look
          }
          (*number, panel.clone())
      };
@@ -343,7 +359,7 @@ index e929496..2e52d15 100644
  /// The copy of the drawn panel into the back buffer (D3D12).
  mod copy {
      use std::sync::Mutex;
-@@ -762,6 +991,8 @@ mod copy {
+@@ -762,6 +992,8 @@ mod copy {
          output: (u32, u32, i32),
          panel: Option<Prepared>,
          number: u64,
@@ -352,7 +368,7 @@ index e929496..2e52d15 100644
      }
  
      pub(super) type CornerOutput = (u32, u32, DXGI_FORMAT);
-@@ -882,7 +1113,7 @@ mod copy {
+@@ -882,7 +1114,7 @@ mod copy {
          if drawn.as_ref().is_some_and(|d| d.output != output) {
              *drawn = None;
          }
@@ -361,7 +377,7 @@ index e929496..2e52d15 100644
          let look_of = |panel: &Panel| match place {
              Place::Middle => {
                  let s = scale(panel, width, height);
-@@ -890,11 +1121,42 @@ mod copy {
+@@ -890,11 +1122,42 @@ mod copy {
              }
              Place::Corner | Place::Top => corner_look(panel, width, height),
          };
@@ -472,7 +488,7 @@ index 3e741f3..cbaaf69 100644
  /// `2 * WIDTH` pixels, true where set.
  pub(crate) fn glyph(c: char) -> [[bool; 2 * WIDTH]; 2 * HEIGHT] {
 diff --git a/crates/larp-gpu/src/overlay/perf.rs b/crates/larp-gpu/src/overlay/perf.rs
-index f2ad387..fb20bed 100644
+index f2ad387..2d0696f 100644
 --- a/crates/larp-gpu/src/overlay/perf.rs
 +++ b/crates/larp-gpu/src/overlay/perf.rs
 @@ -635,7 +635,7 @@ mod sampler {
@@ -499,7 +515,33 @@ index f2ad387..fb20bed 100644
          }
          for (name, bytes, c) in parts {
              // The remainder's name in the panel's dim tone: its colour is
-@@ -712,9 +712,9 @@ mod sampler {
+@@ -694,13 +694,19 @@ mod sampler {
+             let longest = self.times.iter().copied().fold(0.0f32, f32::max);
+             let mut head = Vec::new();
+             if n > 0 {
++                // StivenLVDK: com a geracao de quadros ligada, o FPS mostrado (com os
++                // quadros gerados) fica grande, em destaque, e o FPS base do jogo ao lado,
++                // entre parenteses; sem geracao, so o FPS do jogo, grande, como no VODKA.
+                 let rate = format!("{:.0}", n as f32 * 1000.0 / sum);
+-                let mut after = rate.chars().count() as u16 * 2 + 1;
+-                head.push(span(0, rate, Tone::Heading));
+-                if let Some(shown) = shown {
+-                    let shown = format!("({shown:.0})");
+-                    let width = shown.chars().count() as u16;
+-                    head.push(span(after, shown, Tone::Rgb(super::super::ok_rgb())));
++                let (big, beside) = match shown {
++                    Some(shown) => (format!("{shown:.0}"), Some(format!("({rate})"))),
++                    None => (rate, None),
++                };
++                let mut after = big.chars().count() as u16 * 2 + 1;
++                head.push(span(0, big, Tone::Heading));
++                if let Some(beside) = beside {
++                    let width = beside.chars().count() as u16;
++                    head.push(span(after, beside, Tone::Dim));
+                     after += width + 1;
+                 }
+                 head.push(span(after, "fps", Tone::Dim));
+@@ -712,9 +718,9 @@ mod sampler {
              let mut rows = vec![Row { band: Band::Head, spans: head }];
              if Size::of(self.toggles) == Size::Simple {
                  if let Some([one, _, _]) = super::frame_lows(self.minute.iter().copied()) {
@@ -511,7 +553,7 @@ index f2ad387..fb20bed 100644
                  }
                  return Panel { columns: COLUMNS, rows };
              }
-@@ -741,18 +741,18 @@ mod sampler {
+@@ -741,18 +747,18 @@ mod sampler {
              // slowest thousandth of them, each as the mean of those
              // frames' times (at least one frame), and the longest.
              if let Some([one, tenth, longest]) = super::frame_lows(self.minute.iter().copied()) {
@@ -535,7 +577,7 @@ index f2ad387..fb20bed 100644
              }
              // The processors: this process's share of all of them, and the
              // whole PC's (near 100% the PC is the limit, not the card).
-@@ -760,7 +760,7 @@ mod sampler {
+@@ -760,7 +766,7 @@ mod sampler {
                  let tone = if pc >= 90.0 { Tone::Fixed } else { Tone::Value };
                  rows.push(line("CPU", format!("{own:.0}%  PC {pc:.0}%"), tone));
                  let tone = if busiest >= 90.0 { Tone::Fixed } else { Tone::Value };
@@ -544,7 +586,7 @@ index f2ad387..fb20bed 100644
              }
              // Memory: the process's private memory in the PC's physical
              // memory (`crate::host::private_resident`); the card's own memory in
-@@ -775,7 +775,7 @@ mod sampler {
+@@ -775,7 +781,7 @@ mod sampler {
                  rows.push(line("VRAM", format!("{:.1} / {:.1} / {:.1} GB", gb(g[0][1]), gb(target), gb(g[0][0])), over(g[0])));
                  memory(&mut rows, g[0][0], g[0][1]);
                  if g[1][1] >= 1 << 29 {
@@ -553,7 +595,7 @@ index f2ad387..fb20bed 100644
                  }
              }
              // Host pipelines made and loaded so far; and, while any is being
-@@ -784,7 +784,7 @@ mod sampler {
+@@ -784,7 +790,7 @@ mod sampler {
              let [made, loaded, making, waiting] = crate::pipeline::host_counts();
              rows.push(line("pipelines", format!("{}", made + loaded), Tone::Value));
              if waiting > 0 {
@@ -563,10 +605,10 @@ index f2ad387..fb20bed 100644
              Panel { columns: COLUMNS, rows }
          }
 diff --git a/crates/larp-gpu/src/pipeline/make.rs b/crates/larp-gpu/src/pipeline/make.rs
-index b54ec78..0aafadc 100644
+index 219902b..70415ab 100644
 --- a/crates/larp-gpu/src/pipeline/make.rs
 +++ b/crates/larp-gpu/src/pipeline/make.rs
-@@ -1154,7 +1154,7 @@ fn progress_panel(made: u64, of: u64) -> crate::overlay::Panel {
+@@ -1249,7 +1249,7 @@ fn progress_panel(made: u64, of: u64) -> crate::overlay::Panel {
              Row {
                  band: Band::Plain,
                  spans: vec![
@@ -575,11 +617,47 @@ index b54ec78..0aafadc 100644
                      Span { column: COLUMNS - count.len() as u16, text: count, tone: Tone::Value },
                  ],
              },
+diff --git a/crates/larp-gpu/src/streamline.rs b/crates/larp-gpu/src/streamline.rs
+index 47147fe..972cff0 100644
+--- a/crates/larp-gpu/src/streamline.rs
++++ b/crates/larp-gpu/src/streamline.rs
+@@ -1018,7 +1018,7 @@ pub(crate) fn dlssg(on: bool, count: u32) -> Option<u32> {
+ /// state; the next present's `dlssg(true, count)` call sees `GIVEN != on` and
+ /// re-enables DLSS-G cleanly on frame N+1.
+ pub(crate) fn dlssg_rearm(count: u32) -> Option<u32> {
+-    let requested = count.clamp(1, 3);
++    let requested = count.clamp(1, 5); // StivenLVDK: ate 6x (5 gerados); o VODKA usa 3 (4x)
+     let cap = STEPPED_DOWN_MAX.load(Relaxed);
+     let effective = if cap > 0 { requested.min(cap) } else { requested };
+     GIVEN.store(0, Relaxed);
 diff --git a/crates/larp-hle/src/modules/gameinput.rs b/crates/larp-hle/src/modules/gameinput.rs
-index 04827d1..7717e63 100644
+index 04827d1..d7367ac 100644
 --- a/crates/larp-hle/src/modules/gameinput.rs
 +++ b/crates/larp-hle/src/modules/gameinput.rs
-@@ -424,8 +424,9 @@ fn record_keys(mut keys: Vec<KeyState>) -> Vec<KeyState> {
+@@ -224,9 +224,21 @@ pub(crate) fn note_input(input: LastInput) {
+     LAST_INPUT.store(input.code(), Ordering::Relaxed);
+ }
+ 
++/// StivenLVDK: o controle ligado agora: 0 nenhum, 1 Xbox/XInput, 2 PlayStation.
++static PAD_CONNECTED: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
++
+ /// The kind of device the player used last; `None` until any input is seen.
++/// StivenLVDK: com um controle ligado, o controle tem prioridade (botoes do
++/// controle nos avisos do jogo e no F10, mesmo se o mouse ou o teclado mexer);
++/// sem controle, vale o ultimo aparelho usado, como antes.
+ pub fn last_input() -> Option<LastInput> {
+-    LastInput::from_code(LAST_INPUT.load(Ordering::Relaxed))
++    let last = LastInput::from_code(LAST_INPUT.load(Ordering::Relaxed));
++    match PAD_CONNECTED.load(Ordering::Relaxed) {
++        2 => Some(LastInput::PlayStationPad),
++        1 if last == Some(LastInput::PlayStationPad) => last,
++        1 => Some(LastInput::Pad),
++        _ => last,
++    }
+ }
+ 
+ /// A pad of the host's (not the script, not the keyboard) has pressed
+@@ -424,8 +436,9 @@ fn record_keys(mut keys: Vec<KeyState>) -> Vec<KeyState> {
  /// input the title gets a pad at rest and no keys.
  fn menu_input(pad: PadState, mut keys: Vec<KeyState>) -> (PadState, Vec<KeyState>) {
      use crate::settings as menu;
@@ -591,7 +669,7 @@ index 04827d1..7717e63 100644
          (0x79, menu::TOGGLE),
          (0x76, menu::FIRST_PERSON),
          (0x26, menu::UP),
-@@ -437,8 +438,13 @@ fn menu_input(pad: PadState, mut keys: Vec<KeyState>) -> (PadState, Vec<KeyState
+@@ -437,8 +450,13 @@ fn menu_input(pad: PadState, mut keys: Vec<KeyState>) -> (PadState, Vec<KeyState
          (0x09, menu::NEXT_PAGE),
          (0x21, menu::PREV_PAGE),
          (0x22, menu::NEXT_PAGE),
@@ -606,7 +684,7 @@ index 04827d1..7717e63 100644
          (UP, menu::UP),
          (DOWN, menu::DOWN),
          (LEFT, menu::LEFT),
-@@ -447,6 +453,8 @@ fn menu_input(pad: PadState, mut keys: Vec<KeyState>) -> (PadState, Vec<KeyState
+@@ -447,6 +465,8 @@ fn menu_input(pad: PadState, mut keys: Vec<KeyState>) -> (PadState, Vec<KeyState
          (B, menu::BACK),
          (LEFT_SHOULDER, menu::PREV_PAGE),
          (RIGHT_SHOULDER, menu::NEXT_PAGE),
@@ -615,8 +693,103 @@ index 04827d1..7717e63 100644
      ];
      let mut held = KEYS
          .iter()
+@@ -806,6 +826,10 @@ impl Hub {
+             *PS_IDS.lock().unwrap_or_else(|e| e.into_inner()) = pads.iter().map(|&(id, _)| id).collect();
+             pads.first().map(|&(_, pad)| pad)
+         };
++        // StivenLVDK: qual controle esta ligado (para dar prioridade a ele, `last_input`).
++        let ps_connected = hid_ps_pad.is_some() || pads.iter().zip(ps_slots.iter()).any(|(p, &is_ps)| is_ps && p.is_some());
++        let xbox_connected = pads.iter().zip(ps_slots.iter()).any(|(p, &is_ps)| !is_ps && p.is_some());
++        PAD_CONNECTED.store(if ps_connected { 2 } else if xbox_connected { 1 } else { 0 }, Ordering::Relaxed);
+         let any_ps_pressed = pads
+             .iter()
+             .zip(ps_slots.iter())
+@@ -1691,6 +1715,12 @@ mod host {
+         // Left/right modifier keys only, as devices report them; no mouse buttons (below 0x08).
+         let held = (0x08..=0xFE_u8)
+             .filter(|vk| !(0x10..=0x12).contains(vk))
++            // StivenLVDK: sem as teclas virtuais que o Windows cria para o controle
++            // (VK_GAMEPAD_*, 0xC3..0xDA): o controle e lido pelo XInput. Um analogico com
++            // um pouco de drift deixava uma delas "presa" (0xD6, analogico esquerdo para a
++            // esquerda): o F10 fechado nunca devolvia o controle ao jogo (esperava soltar
++            // tudo) e os botoes na tela trocavam para o teclado sozinhos.
++            .filter(|vk| !(0xC3..=0xDA).contains(vk))
+             // SAFETY: plain queries.
+             .filter(|&vk| unsafe { GetAsyncKeyState(i32::from(vk)) } < 0);
+         key_states(held)
+diff --git a/crates/larp-hle/src/modules/gameinput/mnk.rs b/crates/larp-hle/src/modules/gameinput/mnk.rs
+index cd470d3..d58aa75 100644
+--- a/crates/larp-hle/src/modules/gameinput/mnk.rs
++++ b/crates/larp-hle/src/modules/gameinput/mnk.rs
+@@ -1204,7 +1204,17 @@ pub(crate) fn hides_cursor() -> bool {
+     enabled()
+         && !MENU_OPEN.load(Relaxed)
+         && !USER_UNLOCKED.load(Relaxed)
+-        && (crate::mouselook::captured() || mouse().centered)
++        && (crate::mouselook::captured() || mouse().centered || pad_in_use())
++}
++
++/// StivenLVDK: o cursor ja foi escondido por estar com o controle (ver `sample`).
++static CURSOR_HIDDEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// StivenLVDK: o controle esta em uso (ligado: ele tem prioridade, `last_input`).
++/// Entao o cursor do Windows fica escondido no jogo; volta no F10, nos menus e no
++/// mapa do jogo (la o cursor e deles) e com o F6.
++fn pad_in_use() -> bool {
++    matches!(super::last_input(), Some(super::LastInput::Pad | super::LastInput::PlayStationPad))
+ }
+ 
+ #[derive(Default)]
+@@ -1481,6 +1491,7 @@ pub(super) fn sample(keys: &[KeyState]) -> Option<PadState> {
+     let mut pid = 0;
+     unsafe { wm::GetWindowThreadProcessId(hwnd, &mut pid) };
+     if MENU_OPEN.load(Relaxed) || hwnd.is_null() || pid != std::process::id() {
++        CURSOR_HIDDEN.store(false, Relaxed);
+         crate::mouselook::set_captured(hwnd, false);
+         crate::mouselook::set_right_stick_override(false);
+         crate::mouselook::set_stick_routed(false);
+@@ -1492,6 +1503,21 @@ pub(super) fn sample(keys: &[KeyState]) -> Option<PadState> {
+     if m.window != hwnd as usize {
+         *m = Mouse { window: hwnd as usize, ..Default::default() };
+     }
++    // StivenLVDK: o cursor so some num WM_SETCURSOR, que so vem quando o mouse mexe.
++    // Quando o cursor passa a ficar escondido (controle em uso, F10 fechado), poe o
++    // cursor no mesmo lugar para o Windows mandar um e ele sumir na hora.
++    {
++        let hide = enabled() && !USER_UNLOCKED.load(Relaxed) && pad_in_use();
++        if hide != CURSOR_HIDDEN.swap(hide, Relaxed) && hide {
++            let mut at = POINT { x: 0, y: 0 };
++            // SAFETY: plain Win32 calls; the cursor is put back where it is.
++            unsafe {
++                if wm::GetCursorPos(&mut at) != 0 {
++                    wm::SetCursorPos(at.x, at.y);
++                }
++            }
++        }
++    }
+     // The mouse buttons held now, a bit per virtual key.
+     // SAFETY: plain Win32 queries.
+     let physical = [1u8, 2, 4, 5, 6]
+@@ -1798,8 +1824,16 @@ pub(crate) fn window_message(hwnd: *mut std::ffi::c_void, message: u32, wparam:
+     if ui != UiMode::None {
+         match message {
+             wm::WM_SETCURSOR if (lparam & 0xFFFF) as u32 == wm::HTCLIENT => {
++                // StivenLVDK: com o controle em uso, o cursor fica escondido tambem no mapa
++                // e nos menus do jogo; sem controle, a seta para o mouse, como no VODKA.
+                 // SAFETY: plain Win32 calls on the window's thread; a system cursor.
+-                unsafe { wm::SetCursor(wm::LoadCursorW(std::ptr::null_mut(), wm::IDC_ARROW)) };
++                unsafe {
++                    if pad_in_use() && !USER_UNLOCKED.load(Relaxed) {
++                        wm::SetCursor(std::ptr::null_mut());
++                    } else {
++                        wm::SetCursor(wm::LoadCursorW(std::ptr::null_mut(), wm::IDC_ARROW));
++                    }
++                }
+                 return Some(1);
+             }
+             wm::WM_KILLFOCUS => forget_buttons(),
 diff --git a/crates/larp-hle/src/settings.rs b/crates/larp-hle/src/settings.rs
-index cd64681..76107d6 100644
+index 170a4a8..3e24353 100644
 --- a/crates/larp-hle/src/settings.rs
 +++ b/crates/larp-hle/src/settings.rs
 @@ -23,7 +23,9 @@

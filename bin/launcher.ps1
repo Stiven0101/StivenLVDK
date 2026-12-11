@@ -8,8 +8,8 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '2.1'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
-$releasesUrl = 'https://github.com/Stiven0101/StivenLarpVI/releases/latest'
+$appVersion  = '2.2'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$releasesUrl = 'https://github.com/Stiven0101/StivenLVDK/releases/latest'
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '4x'; preset = 'A' }
 if (Test-Path $stateFile) {
@@ -172,7 +172,7 @@ if (Test-Path $stateFile) {
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <StackPanel Grid.Row="0" Margin="4,0,0,22">
           <Image x:Name="LogoImg" Height="122" HorizontalAlignment="Left" Margin="-8,-10,0,2" RenderOptions.BitmapScalingMode="HighQuality"/>
-          <TextBlock Text="Larp + VODKA · RTX 2000 a 5000 + AMD" Foreground="{StaticResource Subtle}" FontSize="11.5" Margin="1,2,0,0"/>
+          <TextBlock Text="Larp + VODKA · RTX 2000 a 5000" Foreground="{StaticResource Subtle}" FontSize="11.5" Margin="1,2,0,0"/>
         </StackPanel>
         <StackPanel Grid.Row="1">
           <RadioButton x:Name="NavPlay" GroupName="nav" Style="{StaticResource Nav}" IsChecked="True">
@@ -181,8 +181,14 @@ if (Test-Path $stateFile) {
           <RadioButton x:Name="NavGraphics" GroupName="nav" Style="{StaticResource Nav}">
             <StackPanel Orientation="Horizontal"><TextBlock Text="&#x2699;" FontSize="13" Margin="0,0,11,0" Foreground="#FF8CC2"/><TextBlock Text="Gráficos Avançados" FontSize="14" FontWeight="SemiBold"/></StackPanel>
           </RadioButton>
+          <RadioButton x:Name="NavFixes" GroupName="nav" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#x2714;" FontSize="12" Margin="0,1,11,0" Foreground="#FF8CC2"/><TextBlock Text="Correções realizadas" FontSize="14" FontWeight="SemiBold"/></StackPanel>
+          </RadioButton>
           <RadioButton x:Name="NavAbout" GroupName="nav" Style="{StaticResource Nav}">
             <StackPanel Orientation="Horizontal"><TextBlock Text="&#x2139;" FontSize="13" Margin="0,0,12,0" Foreground="#FF8CC2"/><TextBlock Text="Sobre e créditos" FontSize="14" FontWeight="SemiBold"/></StackPanel>
+          </RadioButton>
+          <RadioButton x:Name="NavGuide" GroupName="nav" Style="{StaticResource Nav}">
+            <StackPanel Orientation="Horizontal"><TextBlock Text="&#x2691;" FontSize="13" Margin="0,0,11,0" Foreground="#FF8CC2"/><TextBlock Text="Orientações" FontSize="14" FontWeight="SemiBold"/></StackPanel>
           </RadioButton>
         </StackPanel>
         <StackPanel Grid.Row="2">
@@ -222,7 +228,7 @@ if (Test-Path $stateFile) {
       <ScrollViewer x:Name="PagePlay" Grid.Row="1" VerticalScrollBarVisibility="Hidden" Padding="34,0,30,10">
         <StackPanel>
           <TextBlock Text="Jogar" FontSize="30" FontWeight="Bold"/>
-          <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,4,0,20" Text="Feito para RTX séries 2000/3000/4000/5000 + Suporte AMD. Escolha como jogar e clique em JOGAR. O F10 dentro do jogo ajusta o resto na hora."/>
+          <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,4,0,20" Text="Feito para RTX séries 2000/3000/4000/5000. Escolha como jogar e clique em JOGAR. O F10 dentro do jogo ajusta o resto na hora."/>
 
           <!-- geracao de quadros -->
           <Border Style="{StaticResource Panel}">
@@ -273,7 +279,7 @@ if (Test-Path $stateFile) {
                 <RadioButton x:Name="ModeFsr" GroupName="mode" Style="{StaticResource CardOption}">
                   <StackPanel>
                     <TextBlock Style="{StaticResource Title}" Text="FSR 3 FG"/>
-                    <TextBlock Style="{StaticResource Hint}" Text="O da AMD, qualquer placa. Imagem boa e leve, mas só 2x."/>
+                    <TextBlock Style="{StaticResource Hint}" Text="O gerador de quadros da AMD (FSR). Imagem boa e leve, mas só 2x."/>
                   </StackPanel>
                 </RadioButton>
               </UniformGrid>
@@ -352,6 +358,136 @@ if (Test-Path $stateFile) {
       </Grid>
 
       <!-- pagina Sobre -->
+      <ScrollViewer x:Name="PageGuide" Grid.Row="1" VerticalScrollBarVisibility="Hidden" Padding="34,0,30,10" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="Orientações" FontSize="30" FontWeight="Bold" Margin="0,0,0,6"/>
+          <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,18" Text="Tudo o que ajuda o jogo a rodar liso e sem travadas na nossa build."/>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="1. ARQUIVO DE PAGINAÇÃO NO DISCO LOCAL C: (O MAIS IMPORTANTE)"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="O jogo usa muita memória. Quando a RAM enche, o Windows usa o arquivo de paginação no lugar dela. Se ele estiver num HD comum ou em outro disco, o jogo congela e engasga."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Altamente recomendado: deixe o arquivo de paginação só no Disco Local C:, de preferência num SSD NVMe, o mesmo do jogo. Deixe uns 40 GB livres no C:."/>
+              <TextBlock x:Name="GuidePagefile" Style="{StaticResource Hint}" FontSize="13.5" Foreground="#FF8CC2" Margin="0,2,0,10" TextWrapping="Wrap"/>
+              <TextBlock Style="{StaticResource Section}" Margin="0,4,0,8" Text="COMO TROCAR"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="1.  Aperte Win + R, digite sysdm.cpl e aperte Enter."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="2.  Na aba Avançado, em Desempenho, clique em Configurações."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="3.  De novo na aba Avançado, em Memória virtual, clique em Alterar."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="4.  Desmarque &quot;Gerenciar automaticamente o tamanho do arquivo de paginação de todas as unidades&quot;."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="5.  Clique na unidade C:, marque &quot;Tamanho gerenciado pelo sistema&quot; e clique em Definir."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="6.  Clique em cada outra unidade (D:, E:...), marque &quot;Sem arquivo de paginação&quot; e clique em Definir."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="7.  Clique em OK em todas as janelas e reinicie o PC."/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="2. JOGO E STIVENLVDK NUM SSD"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Deixe a pasta do jogo e a pasta do StivenLVDK num SSD, de preferência NVMe. Num HD comum, o jogo demora muito para carregar e engasga ao andar pela cidade."/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="3. PRIMEIRA ABERTURA: ESPERE OS SHADERS"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Na primeira vez, e depois de cada atualização, aparece &quot;Compilando pipelines&quot; no topo da tela. Deixe terminar: pode levar vários minutos. Nesse tempo o jogo fica mais lento e com engasgos, e isso é normal."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Depois disso, o jogo abre em poucos segundos. Não apague a pasta cache: é nela que ficam os shaders prontos."/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="4. CACHE DE SHADERS DA NVIDIA"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="No Painel de Controle da NVIDIA, em Gerenciar as configurações em 3D, mude &quot;Tamanho do cache do sombreador&quot; para 10 GB ou Ilimitado. Com o padrão, o cache enche e o jogo volta a compilar."/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="5. AGENDAMENTO DE GPU ACELERADO POR HARDWARE"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Ligue em Configurações do Windows &gt; Sistema &gt; Tela &gt; Gráficos &gt; Alterar configurações gráficas padrão. Reinicie o PC depois. O Frame Generation precisa dele ligado."/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="6. DRIVER DE VÍDEO E PROGRAMAS ABERTOS"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Mantenha o driver da NVIDIA atualizado."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Com 16 GB de RAM, feche navegador, Discord com vídeo e outros programas pesados antes de jogar: sobra mais memória para o jogo."/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="7. DENTRO DO JOGO"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="F10 abre as configurações. Q/E (LB/RB no controle) trocam de aba, as setas mudam a opção na hora e M troca para o menu clássico. F9 mostra o FPS."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Prefira o modo de exibição sem borda. Trocar o modo de exibição com a geração de quadros ligada pode congelar a tela por alguns segundos."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Para mexer no settings.ini à mão, feche o jogo antes."/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="8. CONTROLE"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Ligue o controle antes de abrir o jogo. Com ele ligado, o jogo mostra os botões do controle e esconde o cursor do mouse."/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="PageFixes" Grid.Row="1" VerticalScrollBarVisibility="Hidden" Padding="34,0,30,10" Visibility="Collapsed">
+        <StackPanel>
+          <TextBlock Text="Correções realizadas" FontSize="30" FontWeight="Bold" Margin="0,0,0,6"/>
+          <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,18" Text="Tudo o que foi corrigido e melhorado no StivenLVDK até agora, incluindo erros do VODKA e do Larp que a nossa build resolveu."/>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,10">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="DESEMPENHO E ESTABILIDADE"/>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Menos engasgos durante o jogo."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Correção oficial da NVIDIA para os blocos que apareciam nas sombras do sol."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Menos uso de memória RAM: acabou com os congelamentos em PCs com 16 GB."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Shaders compilados em 4 threads: a primeira abertura fica mais rápida."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Núcleo trocado para o VODKA, mais rápido e estável, e atualizado para a versão 0.5.5."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Abertura em uns 10 segundos depois da primeira vez (VODKA 0.5.5)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigida a fumaça e as explosões vermelhas/laranja à noite e em lugares fechados."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigido o chuviscado que aparecia no DLSS Ray Reconstruction."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Novas resoluções 16:10 (1920x1200, 2560x1600 e outras)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="DLSS padrão em Balanceado: melhor equilíbrio entre imagem e FPS."/></Grid>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,10">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="GERAÇÃO DE QUADROS"/>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="MFG Super Motion: o DLSS Frame Generation liberado nas RTX 2000 e 3000."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Geração de quadros liberada até 6x (o VODKA oficial vai até 4x)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Estilo &quot;Fluidez alta, imagem mais limpa&quot; (modelo completo) como padrão recomendado."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Opção DLSS FG nativo para quem tem RTX 40 ou 50, sem mods."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="O 6x não cai mais para 4x quando o Frame Generation é religado (depois de um Alt+Tab, por exemplo)."/></Grid>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,10">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="MENU F10 E PAINEL F9"/>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="F10, painel F9 e aviso de compilação traduzidos para português, com 25 opções que faltavam."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="F10 com visual novo (o do Larp): abas no topo e a explicação de cada opção ao lado. A tecla M volta para o menu clássico."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigido o travamento ao mexer nas opções do F10 com as setas."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Setas mudam a opção na hora; LB/RB (ou Q/E) trocam de aba."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigido o jogo sem controle depois de fechar o F10 (precisava clicar para voltar a jogar)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="O rodapé do F10 mostra os botões do controle quando ele está ligado."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Painel F9 com o FPS da geração de quadros em destaque e o FPS base do jogo ao lado."/></Grid>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,10">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="CONTROLE E MOUSE"/>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Um analógico com drift leve não trava mais o controle nem troca os ícones da tela para o teclado."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Com o controle ligado, os ícones do jogo ficam sempre os do controle."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Cursor do Windows escondido no jogo, no mapa e nos menus quando o controle está em uso."/></Grid>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,10">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Text="LAUNCHER"/>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Launcher próprio do StivenLVDK, em preto e rosa, com a escolha da pasta do jogo."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Gráficos Avançados: mais de 100 opções gráficas em abas por categoria, para ajustar fora do jogo."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Aviso quando sai uma versão nova, e pacote de atualização para quem já tem a build."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Aviso do Agendamento de GPU acelerado por hardware, sem o falso &quot;desligado&quot;."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="&quot;Restaurar padrão&quot; volta tudo ao padrão do StivenLVDK, inclusive o menu F10 novo."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Título da janela do jogo com o nome StivenLVDK."/></Grid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
       <ScrollViewer x:Name="PageAbout" Grid.Row="1" VerticalScrollBarVisibility="Hidden" Padding="34,0,30,10" Visibility="Collapsed">
         <StackPanel>
           <TextBlock Text="Sobre e créditos" FontSize="30" FontWeight="Bold" Margin="0,0,0,20"/>
@@ -380,7 +516,7 @@ if (Test-Path $stateFile) {
           <Border Style="{StaticResource Panel}" Padding="18,16,18,16">
             <StackPanel>
               <TextBlock Style="{StaticResource Section}" Text="STIVENLVDK NO GITHUB"/>
-              <TextBlock Style="{StaticResource Hint}" FontSize="13"><Hyperlink NavigateUri="https://github.com/Stiven0101/StivenLarpVI" Foreground="#FF8CC2">github.com/Stiven0101/StivenLarpVI</Hyperlink></TextBlock>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13"><Hyperlink NavigateUri="https://github.com/Stiven0101/StivenLVDK" Foreground="#FF8CC2">github.com/Stiven0101/StivenLVDK</Hyperlink></TextBlock>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -437,6 +573,34 @@ if (Test-Path $stateFile) {
         </StackPanel>
       </Border>
     </Border>
+    <!-- primeira vez: orientacao do arquivo de paginacao (ETAPA 66) -->
+    <Border x:Name="Guide" Grid.RowSpan="2" Grid.ColumnSpan="2" Background="#F20B0B0F" Visibility="Collapsed">
+      <Border Background="#15151C" BorderBrush="#FF2E88" BorderThickness="1" CornerRadius="14" Width="640" Padding="32,26" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel>
+          <TextBlock FontSize="26" FontWeight="Black" HorizontalAlignment="Center"><Run Text="Antes de jogar" Foreground="#F2F2F5"/></TextBlock>
+          <TextBlock Style="{StaticResource Hint}" FontSize="14" TextAlignment="Center" Margin="0,10,0,14" TextWrapping="Wrap" Text="É altamente recomendado deixar o arquivo de paginação do Windows no Disco Local C:, de preferência num SSD NVMe, junto com o jogo. Sem isso o jogo pode congelar e engasgar quando a memória RAM enche."/>
+          <TextBlock x:Name="GuidePagefilePop" Style="{StaticResource Hint}" FontSize="13.5" Foreground="#FF8CC2" TextAlignment="Center" Margin="0,0,0,14" TextWrapping="Wrap"/>
+          <Border Background="#100D11" BorderBrush="#2E1824" BorderThickness="1" CornerRadius="8" Padding="16,12,16,8">
+            <StackPanel>
+              <TextBlock Style="{StaticResource Section}" Margin="0,0,0,8" Text="COMO TROCAR"/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="1.  Aperte Win + R, digite sysdm.cpl e aperte Enter."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="2.  Na aba Avançado, em Desempenho, clique em Configurações."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="3.  De novo na aba Avançado, em Memória virtual, clique em Alterar."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="4.  Desmarque &quot;Gerenciar automaticamente o tamanho do arquivo de paginação de todas as unidades&quot;."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="5.  Clique na unidade C:, marque &quot;Tamanho gerenciado pelo sistema&quot; e clique em Definir."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="6.  Clique em cada outra unidade (D:, E:...), marque &quot;Sem arquivo de paginação&quot; e clique em Definir."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,4" Text="7.  Clique em OK em todas as janelas e reinicie o PC."/>
+            </StackPanel>
+          </Border>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+            <Button x:Name="BtnGuideAll" Style="{StaticResource Btn}" Margin="0,0,10,0" Content="Ver todas as orientações"/>
+            <Button x:Name="BtnGuideOk" Style="{StaticResource Btn}"><TextBlock Text="Entendi" FontWeight="SemiBold" Foreground="#FF8CC2"/></Button>
+          </StackPanel>
+          <TextBlock Style="{StaticResource Hint}" FontSize="12" TextAlignment="Center" Margin="0,12,0,0" Text="Esta janela só aparece uma vez. As orientações ficam na aba Orientações, no menu ao lado."/>
+        </StackPanel>
+      </Border>
+    </Border>
+
   </Grid>
 </Window>
 '@
@@ -452,11 +616,13 @@ $win.FindName('BtnMin').Add_Click({ $win.WindowState = 'Minimized' })
 $win.FindName('BtnClose').Add_Click({ $win.Close() })
 $win.FindName('BtnWelcomeClose').Add_Click({ $win.Close() })
 function Show-Page([string]$name) {
-    foreach ($p in 'PagePlay', 'PageGraphics', 'PageAbout') { $win.FindName($p).Visibility = $(if ($p -eq $name) { 'Visible' } else { 'Collapsed' }) }
+    foreach ($p in 'PagePlay', 'PageGraphics', 'PageFixes', 'PageAbout', 'PageGuide') { $win.FindName($p).Visibility = $(if ($p -eq $name) { 'Visible' } else { 'Collapsed' }) }
 }
 $win.FindName('NavPlay').Add_Checked({ Show-Page 'PagePlay' })
 $win.FindName('NavGraphics').Add_Checked({ Show-Page 'PageGraphics'; Update-GraphicsPage })
+$win.FindName('NavFixes').Add_Checked({ Show-Page 'PageFixes' })
 $win.FindName('NavAbout').Add_Checked({ Show-Page 'PageAbout' })
+$win.FindName('NavGuide').Add_Checked({ Show-Page 'PageGuide' })
 
 # logo e icone (bin\assets). Sem os arquivos, o launcher abre igual, so sem a imagem.
 function Read-Image([string]$path) {
@@ -572,8 +738,34 @@ if (-not (Get-Mult)) { $multButtons[2].IsChecked = $true }   # 4x, o recomendado
 foreach ($r in @($ui.ModeDlss, $ui.ModeNative, $ui.ModeMvfg, $ui.ModeFsr)) { $r.Add_Checked({ Update-Ui }) }
 Update-Ui
 Show-GameDir
+if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'fixes') { $win.FindName('NavFixes').IsChecked = $true }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'about') { $win.FindName('NavAbout').IsChecked = $true }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_FORCE_WELCOME) { $ui.Welcome.Visibility = 'Visible' }   # so para conferir o visual
+
+# ETAPA 66: orientacao do arquivo de paginacao. A janela so aparece na primeira vez; depois fica na aba Orientacoes.
+function Get-PagefileText {
+    try {
+        $use = @(Get-CimInstance Win32_PageFileUsage -ErrorAction Stop | ForEach-Object { $_.Name.Substring(0, 2).ToUpper() } | Sort-Object -Unique)
+        if ($use.Count -eq 0) { return 'No seu PC: o arquivo de paginação está desligado. Ligue no C: seguindo os passos abaixo.' }
+        $drv = $use -join ', '
+        if ($use.Count -eq 1 -and $use[0] -eq 'C:') { return 'No seu PC: o arquivo de paginação já está só no C:. Tudo certo.' }
+        if ($use -contains 'C:') { return "No seu PC: o arquivo de paginação está em $drv. O ideal é deixar só no C:." }
+        return "No seu PC: o arquivo de paginação está em $drv, fora do C:. Recomendado trocar seguindo os passos abaixo."
+    } catch { return '' }
+}
+$pfText = Get-PagefileText
+$win.FindName('GuidePagefile').Text = $pfText; $win.FindName('GuidePagefilePop').Text = $pfText
+$guide = $win.FindName('Guide')
+if (-not $state.guide_seen) { $guide.Visibility = 'Visible' }
+if ($env:STIVENLARP_LAUNCHER_SNAPSHOT) { $guide.Visibility = $(if ($env:STIVENLARP_LAUNCHER_FORCE_GUIDE) { 'Visible' } else { 'Collapsed' }) }   # so para conferir o visual
+$hideGuide = {
+    $guide.Visibility = 'Collapsed'
+    if (-not $state.guide_seen) { $state.guide_seen = $true; try { $state | ConvertTo-Json | Set-Content $stateFile -Encoding utf8 } catch {} }
+}
+$win.FindName('BtnGuideOk').Add_Click({ & $hideGuide })
+$win.FindName('BtnGuideAll').Add_Click({ & $hideGuide; $win.FindName('NavGuide').IsChecked = $true })
+
+if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'guide') { $win.FindName('NavGuide').IsChecked = $true }   # so para conferir o visual
 
 function Set-IniValue([string]$path, [string]$key, [string]$value, [string]$sep) {
     $text = [IO.File]::ReadAllText($path)
@@ -797,7 +989,7 @@ $ui.BtnPlay.Add_Click({
         if (Test-GameOpen) { $ui.Status.Text = 'O jogo já está aberto.'; return }
         if (-not (Test-Path (Join-Path $bin 'vodka.exe'))) {
             # ETAPA 26: codigo-fonte do GitHub no lugar do pacote da Release
-            $url = 'https://github.com/Stiven0101/StivenLarpVI/releases/latest'
+            $url = 'https://github.com/Stiven0101/StivenLVDK/releases/latest'
             $msg = "Falta o bin\vodka.exe: esta pasta é o código-fonte do StivenLVDK, não o pacote para jogar.`n`nBaixe o StivenLVDK-vX.Y.zip em Assets, na página de Releases, e use a pasta dele.`n`nAbrir a página de download agora?"
             if ([Windows.MessageBox]::Show($msg, 'StivenLVDK', 'YesNo', 'Warning') -eq 'Yes') { Start-Process $url }
             return
@@ -826,7 +1018,8 @@ $ui.BtnPlay.Add_Click({
         Set-IniValue $settingsIni 'frame_generator' $generator ' = '
         Set-IniValue $settingsIni 'frame_generation' $mult ' = '
         if ($mode -eq 'dlss') { Set-IniValue $sm86Ini 'Preset' $preset '=' }
-        @{ console = $console; mode = $mode; mult = $mult; preset = $preset } | ConvertTo-Json | Set-Content $stateFile -Encoding utf8
+        $state.console = $console; $state.mode = $mode; $state.mult = $mult; $state.preset = $preset   # ETAPA 66: guarda junto o guide_seen
+        $state | ConvertTo-Json | Set-Content $stateFile -Encoding utf8
 
         $args_ = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $bin 'launch.ps1')`"")
         if ($console -eq 'S') { $args_ += '-SeriesS' }
@@ -868,7 +1061,7 @@ if ($env:STIVENLARP_LAUNCHER_FAKE_LATEST) {
     $updPs = [powershell]::Create().AddScript({
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-            (Invoke-RestMethod 'https://api.github.com/repos/Stiven0101/StivenLarpVI/releases/latest' `
+            (Invoke-RestMethod 'https://api.github.com/repos/Stiven0101/StivenLVDK/releases/latest' `
                 -Headers @{ 'User-Agent' = 'StivenLVDK-Launcher' } -TimeoutSec 8).tag_name
         } catch { $null }
     })

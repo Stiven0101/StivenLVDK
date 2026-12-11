@@ -333,6 +333,7 @@ pub(super) fn act_on(s: &mut State, act: u32) {
     } else if act & DOWN != 0 {
         s.menu.look.row[tab] = (at + 1) % list.len();
     } else if act & PREV_PAGE != 0 {
+        // StivenLVDK: so Q/E (LB/RB no controle) trocam de aba; as setas mudam o valor na hora.
         s.menu.look.tab = (tab + n - 1) % n;
     } else if act & NEXT_PAGE != 0 {
         s.menu.look.tab = (tab + 1) % n;
@@ -567,7 +568,12 @@ fn view(s: &State) -> View {
         choosing: s.menu.look.choosing,
         notes,
         foot_note,
-        pad: s.menu.look.pad,
+        // StivenLVDK: botoes do controle no rodape quando ele esta ligado ou foi o ultimo usado.
+        pad: s.menu.look.pad
+            || matches!(
+                crate::modules::gameinput::last_input(),
+                Some(crate::modules::gameinput::LastInput::Pad | crate::modules::gameinput::LastInput::PlayStationPad)
+            ),
         ask_reset: s.menu.look.ask_reset,
         see: SEE,
         text: 1.0,

@@ -24,7 +24,7 @@ GERADORES DE QUADROS (no launcher)
       (Configuracoes > Sistema > Video > Graficos) e reiniciar o PC. Sem ele o MFG Super Motion nao carrega.
       O launcher avisa se estiver desligado.
   DLSS FG nativo - so RTX 40/50, sem mod (Streamline da NVIDIA). RTX 50 ate 4x, RTX 40 2x.
-  FSR 3 FG       - AMD/qualquer placa, 2x.
+  FSR 3 FG       - o gerador da AMD (FSR), 2x.
   Console: Series S (mais leve, recomendado) ou Series X.
 
 GRAFICOS AVANCADOS (no launcher)
@@ -43,7 +43,7 @@ OUTROS ARQUIVOS
 ATUALIZAR
   O launcher confere no GitHub, ao abrir, se saiu versao nova, e mostra um aviso rosa no canto esquerdo.
   Clique nele para abrir a pagina de download:
-  https://github.com/Stiven0101/StivenLarpVI/releases/latest
+  https://github.com/Stiven0101/StivenLVDK/releases/latest
   Feche o jogo e o launcher e copie o conteudo da pasta de dentro do zip para dentro da sua pasta,
   substituindo os arquivos. Seus saves, o cache e a pasta do jogo continuam.
 
@@ -60,7 +60,7 @@ DICAS
 CREDITOS
   Larp (LarpCity) - o projeto original e base das features, GPL-3.0-or-later: https://github.com/larpcity/larp
   VODKA, por skuza - o nucleo, GPL-3.0-or-later: https://github.com/skuza-oss/vodka
-                     O StivenLVDK usa o VODKA v0.5.4 recompilado, com o 6x e a traducao para portugues.
+                     O StivenLVDK usa o VODKA v0.5.5 recompilado, com o 6x e a traducao para portugues.
                      O codigo dessas mudancas esta em bin\licencas-vodka\fonte-stivenlarp\.
   MFG Super Motion (dlssg_sm86) - sdli1995, licenca MIT (bin\sm86\licencas\).
   NVIDIA Streamline e DLSS - NVIDIA.

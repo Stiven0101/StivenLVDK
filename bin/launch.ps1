@@ -18,7 +18,7 @@ if (-not (Test-Path (Join-Path $bin 'vodka.exe'))) {
     Write-Host ''
     Write-Host '  Falta o bin\vodka.exe: esta pasta e o codigo-fonte do StivenLVDK, nao o pacote para jogar.' -ForegroundColor Yellow
     Write-Host '  Baixe o StivenLVDK-vX.Y.zip em Assets, nesta pagina, e use a pasta dele:' -ForegroundColor Yellow
-    Write-Host '  https://github.com/Stiven0101/StivenLarpVI/releases/latest' -ForegroundColor Cyan
+    Write-Host '  https://github.com/Stiven0101/StivenLVDK/releases/latest' -ForegroundColor Cyan
     Write-Host '  (o "Source code" e o botao Code > Download ZIP nao trazem o jogo pronto.)'
     Write-Host ''
     exit 1

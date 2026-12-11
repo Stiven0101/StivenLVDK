@@ -3,12 +3,12 @@
 # StivenLVDK
 
 > [!IMPORTANT]
-> **Para jogar, baixe o `StivenLVDK-vX.Y.zip` em [Releases](https://github.com/Stiven0101/StivenLarpVI/releases/latest)**, na parte *Assets*.
+> **Para jogar, baixe o `StivenLVDK-vX.Y.zip` em [Releases](https://github.com/Stiven0101/StivenLVDK/releases/latest)**, na parte *Assets*.
 > O botão verde **Code → Download ZIP** e o *Source code* trazem só o código-fonte, **sem o `vodka.exe` e as DLLs**, e o jogo não abre.
 
 **StivenLVDK reúne as melhores features do Larp e do VODKA em uma coisa só, otimizada e toda em português, com a geração de quadros liberada em até 6x nas placas RTX 2000 e 3000.**
 
-Feito para RTX séries 2000/3000/4000/5000, com suporte AMD. Traz um launcher próprio, em preto e rosa, onde você escolhe o gerador de quadros, o multiplicador e o console, e ajusta todas as opções gráficas antes de jogar.
+Feito para RTX séries 2000/3000/4000/5000. Traz um launcher próprio, em preto e rosa, onde você escolhe o gerador de quadros, o multiplicador e o console, e ajusta todas as opções gráficas antes de jogar.
 
 > **Não inclui arquivos do jogo.** Você precisa da sua própria pasta do jogo (a que tem `game_scarlett_master.exe`).
 
@@ -21,15 +21,15 @@ Feito para RTX séries 2000/3000/4000/5000, com suporte AMD. Traz um launcher pr
 
 Dentro do jogo: **F10** abre as configurações (em português) e **F9** mostra FPS e memória.
 
-O F10 tem o visual novo do Larp: **Q / E** trocam de aba, **Enter** escolhe, **Espaço** volta a opção ao padrão, **F** volta a aba inteira, **Esc** volta. A tecla **M** troca para o menu clássico, que tem também a página de Controles (trocar teclas).
+O F10 tem o visual novo do Larp: **Q / E** trocam de aba, **Enter** escolhe, **Espaço** volta a opção ao padrão, **F** volta a aba inteira, **Esc** volta, e as setas mudam a opção na hora. No controle: LB/RB, A, X, Y e B, e com o controle ligado o jogo mostra os botões dele e esconde o cursor do mouse. A tecla **M** troca para o menu clássico, que tem também a página de Controles (trocar teclas).
 
-### Atualizar da v2.0
+### Atualizar da v2.1
 
-Baixe o **`StivenLVDK-update-vX.Y.zip`**, feche o jogo e o launcher, e copie o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta, substituindo os arquivos. Saves e configurações continuam.
+Baixe o **`StivenLVDK-update-vX.Y.zip`**, feche o jogo e o launcher, e copie o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta, substituindo os arquivos. Saves e configurações continuam. Vindo da v2.0? Aplique antes o update da [Release v2.1](https://github.com/Stiven0101/StivenLVDK/releases/tag/v2.1), ou baixe o pacote completo.
 
 ### Atualizar da StivenLarp v1.x
 
-A v2.0 troca o núcleo (sai o `larp.exe`, entra o `vodka.exe`). Baixe o **`StivenLVDK-update-v2.0.zip`** da [Release v2.0](https://github.com/Stiven0101/StivenLarpVI/releases/tag/v2.0) e siga o `COMO-ATUALIZAR.txt` que vem dentro dele: ele lista o que apagar da versão antiga antes de copiar os arquivos novos. Saves e configurações continuam. Ou baixe o pacote completo numa pasta nova e copie para ela a sua pasta `data\` e o `game-dir.txt`.
+A v2.0 troca o núcleo (sai o `larp.exe`, entra o `vodka.exe`). Baixe o **`StivenLVDK-update-v2.0.zip`** da [Release v2.0](https://github.com/Stiven0101/StivenLVDK/releases/tag/v2.0) e siga o `COMO-ATUALIZAR.txt` que vem dentro dele: ele lista o que apagar da versão antiga antes de copiar os arquivos novos. Saves e configurações continuam. Ou baixe o pacote completo numa pasta nova e copie para ela a sua pasta `data\` e o `game-dir.txt`.
 
 ### Se algo der errado
 
@@ -45,9 +45,11 @@ O Windows pode avisar na primeira vez, porque o `.exe` não tem assinatura digit
 | &nbsp;&nbsp;Estilo *Fluidez alta, imagem mais limpa* (recomendado) | Preset A (modelo completo) | |
 | &nbsp;&nbsp;Estilo *Fluidez Máxima* | Preset C (FG Lite), movimento mais liso | |
 | **DLSS FG nativo**: o Frame Generation da própria placa, sem mods. A melhor opção para quem tem RTX 40/50 | RTX 40 e 50 | RTX 50 até 4x, RTX 40 2x |
-| **FSR 3 FG** | qualquer placa (AMD incluída) | 2x |
+| **FSR 3 FG** | RTX 20 a 50 (o gerador da AMD) | 2x |
 
 O launcher detecta a placa e desativa o que ela não suporta.
+
+No launcher, a aba **Correções realizadas** lista tudo o que foi corrigido na build, incluindo erros do VODKA e do Larp, e a aba **Orientações** reúne as dicas para o jogo rodar liso.
 
 ## Gráficos Avançados
 
@@ -57,6 +59,7 @@ No launcher, a aba **Gráficos Avançados** traz as mesmas opções gráficas do
 
 - Windows 10 (2004 ou mais novo) ou Windows 11, e um processador com AVX2.
 - Para o MFG Super Motion: NVIDIA RTX 20 ou 30, driver recente e **Agendamento de GPU acelerado por hardware ligado** (Configurações > Sistema > Vídeo > Gráficos, depois reinicie o PC). O launcher avisa se estiver desligado.
+- **Arquivo de paginação do Windows no Disco Local C:**, de preferência num SSD NVMe junto com o jogo. O launcher mostra como trocar na primeira abertura e na aba **Orientações**.
 - 16 GB de RAM funcionam, mas ficam no limite: feche navegador e Discord antes de jogar.
 - Dica: no Painel de Controle da NVIDIA, aumente o *Tamanho do cache do sombreador* para 10 GB ou Ilimitado.
 
@@ -64,7 +67,7 @@ No launcher, a aba **Gráficos Avançados** traz as mesmas opções gráficas do
 
 - Launcher gráfico (`bin/launcher.ps1`), aberto por `StivenLVDK Launcher.exe` (fonte em `bin/assets/launcher-exe.cs`).
 - `bin/launch.ps1`: abre o `vodka.exe` com o gerador escolhido e o tema rosa do menu.
-- `bin/vodka.exe` (na Release): o [VODKA v0.5.4](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português, o visual novo do F10 portado do Larp e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
+- `bin/vodka.exe` (na Release): o [VODKA v0.5.5](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português, o visual novo do F10 portado do Larp e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
 - Configurações otimizadas em `data/7952987A/settings.ini`, e "Restaurar padrão" no launcher para voltar a elas.
 
 ## Créditos
