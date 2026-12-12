@@ -1,8 +1,8 @@
 diff --git a/crates/larp-game/src/settings.rs b/crates/larp-game/src/settings.rs
-index fa16736..40ffa09 100644
+index fa941d9..ad92a49 100644
 --- a/crates/larp-game/src/settings.rs
 +++ b/crates/larp-game/src/settings.rs
-@@ -480,7 +480,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -491,7 +491,7 @@ pub const SETTINGS: &[Setting] = &[
          label: "Frame generation",
          about: "Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.",
          target: Target::FrameGeneration,
@@ -12,7 +12,7 @@ index fa16736..40ffa09 100644
          env: Some("LARP_FRAME_GENERATION"),
      },
 diff --git a/crates/larp-gpu/src/dlssfg.rs b/crates/larp-gpu/src/dlssfg.rs
-index ec9b5a7..7110f12 100644
+index 1b3d810..9c03fae 100644
 --- a/crates/larp-gpu/src/dlssfg.rs
 +++ b/crates/larp-gpu/src/dlssfg.rs
 @@ -94,8 +94,8 @@ use windows::core::Interface;
@@ -36,10 +36,10 @@ index ec9b5a7..7110f12 100644
          return Ok(MOST_GENERATED);
      }
 diff --git a/crates/larp-gpu/src/host.rs b/crates/larp-gpu/src/host.rs
-index b1bedef..1557926 100644
+index d95349c..44420a2 100644
 --- a/crates/larp-gpu/src/host.rs
 +++ b/crates/larp-gpu/src/host.rs
-@@ -14319,7 +14319,7 @@ impl Meter {
+@@ -14578,7 +14578,7 @@ impl Meter {
              self.caption = Some(buffer);
          }
          let Some(caption) = &self.caption else { return };
@@ -48,7 +48,7 @@ index b1bedef..1557926 100644
          let mut text: Vec<u16> = caption.iter().copied().chain(text.encode_utf16()).collect();
          text.push(0);
          // Setting the text waits for the window's thread (a title thread,
-@@ -14776,6 +14776,7 @@ fn title_window() -> Option<HWND> {
+@@ -15076,6 +15076,7 @@ fn title_window() -> Option<HWND> {
  /// The window the swap chain shows the picture in; 0 before there is one.
  static SHOWN_IN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
  
@@ -488,7 +488,7 @@ index 3e741f3..cbaaf69 100644
  /// `2 * WIDTH` pixels, true where set.
  pub(crate) fn glyph(c: char) -> [[bool; 2 * WIDTH]; 2 * HEIGHT] {
 diff --git a/crates/larp-gpu/src/overlay/perf.rs b/crates/larp-gpu/src/overlay/perf.rs
-index f2ad387..b60c911 100644
+index 73fd5a7..8fb5dfb 100644
 --- a/crates/larp-gpu/src/overlay/perf.rs
 +++ b/crates/larp-gpu/src/overlay/perf.rs
 @@ -635,7 +635,7 @@ mod sampler {
@@ -594,8 +594,8 @@ index f2ad387..b60c911 100644
 +                    rows.push(line("compartilhada", format!("{:.1} / {:.1} GB", gb(g[1][1]), gb(g[1][0])), over(g[1])));
                  }
              }
-             // Host pipelines made and loaded so far; and, while any is being
-@@ -784,7 +790,7 @@ mod sampler {
+             // Reflex 2 Frame Warp metrics (only shown in the expanded panel when enabled).
+@@ -790,7 +796,7 @@ mod sampler {
              let [made, loaded, making, waiting] = crate::pipeline::host_counts();
              rows.push(line("pipelines", format!("{}", made + loaded), Tone::Value));
              if waiting > 0 {
@@ -605,10 +605,10 @@ index f2ad387..b60c911 100644
              Panel { columns: COLUMNS, rows }
          }
 diff --git a/crates/larp-gpu/src/pipeline/make.rs b/crates/larp-gpu/src/pipeline/make.rs
-index 219902b..70415ab 100644
+index 9aa3aab..f9d8e3b 100644
 --- a/crates/larp-gpu/src/pipeline/make.rs
 +++ b/crates/larp-gpu/src/pipeline/make.rs
-@@ -1249,7 +1249,7 @@ fn progress_panel(made: u64, of: u64) -> crate::overlay::Panel {
+@@ -1541,7 +1541,7 @@ fn progress_panel(made: u64, of: u64) -> crate::overlay::Panel {
              Row {
                  band: Band::Plain,
                  spans: vec![
@@ -631,7 +631,7 @@ index 47147fe..972cff0 100644
      let effective = if cap > 0 { requested.min(cap) } else { requested };
      GIVEN.store(0, Relaxed);
 diff --git a/crates/larp-hle/src/modules/gameinput.rs b/crates/larp-hle/src/modules/gameinput.rs
-index 04827d1..d7367ac 100644
+index 93eec3b..fb11af3 100644
 --- a/crates/larp-hle/src/modules/gameinput.rs
 +++ b/crates/larp-hle/src/modules/gameinput.rs
 @@ -224,9 +224,21 @@ pub(crate) fn note_input(input: LastInput) {
@@ -693,7 +693,7 @@ index 04827d1..d7367ac 100644
      ];
      let mut held = KEYS
          .iter()
-@@ -806,6 +826,10 @@ impl Hub {
+@@ -818,6 +838,10 @@ impl Hub {
              *PS_IDS.lock().unwrap_or_else(|e| e.into_inner()) = pads.iter().map(|&(id, _)| id).collect();
              pads.first().map(|&(_, pad)| pad)
          };
@@ -704,7 +704,7 @@ index 04827d1..d7367ac 100644
          let any_ps_pressed = pads
              .iter()
              .zip(ps_slots.iter())
-@@ -1691,6 +1715,12 @@ mod host {
+@@ -1703,6 +1727,12 @@ mod host {
          // Left/right modifier keys only, as devices report them; no mouse buttons (below 0x08).
          let held = (0x08..=0xFE_u8)
              .filter(|vk| !(0x10..=0x12).contains(vk))
@@ -789,7 +789,7 @@ index cd470d3..d58aa75 100644
              }
              wm::WM_KILLFOCUS => forget_buttons(),
 diff --git a/crates/larp-hle/src/settings.rs b/crates/larp-hle/src/settings.rs
-index 170a4a8..3e24353 100644
+index 4887c1b..32e3cbe 100644
 --- a/crates/larp-hle/src/settings.rs
 +++ b/crates/larp-hle/src/settings.rs
 @@ -23,7 +23,9 @@
@@ -832,7 +832,7 @@ index 170a4a8..3e24353 100644
  /// An option's value: one of its choices, or `None`, the title's own (the
  /// layer's, for one of the layer's options).
  type Pick = Option<usize>;
-@@ -206,6 +226,8 @@ fn env(s: &Setting) -> Option<(String, f64)> {
+@@ -207,6 +227,8 @@ fn env(s: &Setting) -> Option<(String, f64)> {
              "1" | "2" => Some(1.0),
              "3" => Some(2.0),
              "4" => Some(3.0),
@@ -842,7 +842,7 @@ index 170a4a8..3e24353 100644
          },
          // One of the title's sizes, by its text (`2560x1440`).
 diff --git a/crates/larp-hle/src/settings/file.rs b/crates/larp-hle/src/settings/file.rs
-index b420108..279b3f2 100644
+index 26ab1d3..6a0b53a 100644
 --- a/crates/larp-hle/src/settings/file.rs
 +++ b/crates/larp-hle/src/settings/file.rs
 @@ -135,9 +135,9 @@ pub(super) fn values(setting: &Setting) -> String {
@@ -859,7 +859,7 @@ index b420108..279b3f2 100644
  }
  
 diff --git a/crates/larp-hle/src/settings/menu.rs b/crates/larp-hle/src/settings/menu.rs
-index 8c43640..531c1fa 100644
+index dd4aea4..972a5f6 100644
 --- a/crates/larp-hle/src/settings/menu.rs
 +++ b/crates/larp-hle/src/settings/menu.rs
 @@ -13,7 +13,7 @@ use larp_gpu::overlay::{self, Band, Panel, Row, Span, Tone};

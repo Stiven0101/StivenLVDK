@@ -120,7 +120,7 @@ fn untested_tab(key: &str) -> usize {
 
 /// The menu's options: those of a settings page, not one given at the launch alone.
 fn listed(opt: &super::Opt) -> bool {
-    !opt.def.at_launch()
+    !opt.def.at_launch() && !opt.def.ini_only()
 }
 
 /// The tabs with the options there are, every option in one of them.

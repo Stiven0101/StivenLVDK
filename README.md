@@ -74,7 +74,7 @@ No launcher, a aba **Gráficos Avançados** traz as mesmas opções gráficas do
 
 - Launcher gráfico (`bin/launcher.ps1`), aberto por `StivenLVDK Launcher.exe` (fonte em `bin/assets/launcher-exe.cs`).
 - `bin/launch.ps1`: abre o `vodka.exe` com o gerador escolhido e o tema rosa do menu.
-- `bin/vodka.exe` (na Release): o [VODKA v0.5.5](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português, o visual novo do F10 portado do Larp e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
+- `bin/vodka.exe` (na Release): o [VODKA v0.6.0](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português, o visual novo do F10 portado do Larp e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
 - Configurações otimizadas em `data/7952987A/settings.ini`, e "Restaurar padrão" no launcher para voltar a elas.
 
 ## Créditos

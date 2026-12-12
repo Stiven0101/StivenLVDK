@@ -60,7 +60,7 @@ DICAS
 CREDITOS
   Larp (LarpCity) - o projeto original e base das features, GPL-3.0-or-later: https://github.com/larpcity/larp
   VODKA, por skuza - o nucleo, GPL-3.0-or-later: https://github.com/skuza-oss/vodka
-                     O StivenLVDK usa o VODKA v0.5.5 recompilado, com o 6x e a traducao para portugues.
+                     O StivenLVDK usa o VODKA v0.6.0 recompilado, com o 6x e a traducao para portugues.
                      O codigo dessas mudancas esta em bin\licencas-vodka\fonte-stivenlarp\.
   MFG Super Motion (dlssg_sm86) - sdli1995, licenca MIT (bin\sm86\licencas\).
   NVIDIA Streamline e DLSS - NVIDIA.
