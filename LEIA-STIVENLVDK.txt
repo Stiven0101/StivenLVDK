@@ -29,12 +29,15 @@ GERADORES DE QUADROS (no launcher)
   FSR 3 FG       - o gerador da AMD (FSR), 2x. Funciona em NVIDIA e AMD.
                    Nas GTX (sem suporte oficial) o launcher ja deixa esta opcao marcada.
   MVFG           - so aparece em placas AMD: o gerador do Larp, de 2x a 6x.
+  XeSS FG        - so aparece em placas AMD: o gerador da Intel, 2x. RECOMENDADO nas placas AMD.
+  Ligada (padrao, RECOMENDADO) / Desligada (no alto da Geracao de quadros): desliga qualquer gerador sem entrar no jogo. A sua escolha de
+      gerador e multiplicador fica guardada para quando ligar de novo.
   Console: Series S (mais leve, recomendado) ou Series X.
 
 PLACAS AMD (EXPERIMENTAL)
   O launcher detecta a placa sozinho: NVIDIA abre o VODKA (bin\vodka.exe), AMD abre o Larp (bin\larp-amd\larp.exe).
-  Ninguem testou ainda o StivenLVDK numa placa AMD de verdade. O proprio Larp tem relatos de crashes em AMD, e de ruas pretas
-  e sombras quadriculadas. Deu problema? Mande a pasta logs\ para quem for te ajudar.
+  O nucleo AMD usa a base larp-amd 4.7.3 e ainda nao foi testado por nos numa placa AMD de verdade: pode ter crashes.
+  Deu problema? Mande a pasta logs\ para quem for te ajudar.
   O cache do Larp fica em cache-amd\, separado. Os saves e as configuracoes sao os mesmos.
 
 GRAFICOS AVANCADOS (no launcher)
@@ -74,9 +77,11 @@ DUVIDAS E AJUDA
 
 CREDITOS
   Larp (LarpCity) - o projeto original, base das features e nucleo para AMD, GPL-3.0-or-later: https://github.com/larpcity/larp
-                     O bin\larp-amd\larp.exe e o Larp v1.3.1 para AMD recompilado, com o visual do StivenLVDK (F9, F10 e controle).
+  larp-amd, por iceboerg00 - a base do nucleo para AMD, GPL-3.0-or-later: https://github.com/iceboerg00/larp-amd
+                     O bin\larp-amd\larp.exe e o larp-amd 4.7.3 recompilado, com o MVFG e o visual do StivenLVDK (F9, F10 e controle).
   VODKA, por skuza - o nucleo para NVIDIA, GPL-3.0-or-later: https://github.com/skuza-oss/vodka
                      O StivenLVDK usa o VODKA v0.6.3 recompilado, com o 6x e a traducao para portugues.
                      O codigo dessas mudancas esta em bin\licencas-vodka\fonte-stivenlarp\.
   MFG Super Motion (dlssg_sm86) - sdli1995, licenca MIT (bin\sm86\licencas\).
+  Intel XeSS Frame Generation - Intel Corporation (licenca em bin\larp-amd\xess\).
   NVIDIA Streamline e DLSS - NVIDIA.

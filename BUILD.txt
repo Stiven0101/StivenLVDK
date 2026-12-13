@@ -1,4 +1,4 @@
-StivenLVDK v3.7 - Windows (NVIDIA RTX 20/30/40/50; AMD experimental)
+StivenLVDK v3.8 - Windows (NVIDIA RTX 20/30/40/50; AMD experimental)
 
 Nucleo NVIDIA: bin\vodka.exe = VODKA v0.6.3 (skuza, GPL-3.0) compilado pelo StivenLVDK.
   Fonte original: https://github.com/skuza-oss/vodka  (commit b41937665944205050d39aca516887a53b2796c9)
@@ -12,15 +12,16 @@ Nucleo NVIDIA: bin\vodka.exe = VODKA v0.6.3 (skuza, GPL-3.0) compilado pelo Stiv
   Nada de qualidade de imagem foi alterado. Os shaders de bin\shader-replace sao os oficiais do VODKA v0.5.5. O 6697dff15287e544 (luz volumetrica) saiu: o VODKA o retirou na v0.6.1 (blocos brancos e rosa nas boates).
   Compilado com Rust 1.98.1, RUSTFLAGS=-C target-cpu=x86-64-v3 (CPU com AVX2), LTO fat, 1 codegen unit.
 
-Nucleo AMD (experimental): bin\larp-amd\larp.exe = Larp (LarpCity) v1.3.1 para AMD (GPL-3.0-or-later) compilado pelo StivenLVDK.
-  Fonte original: https://github.com/larpcity/larp  (branch release/amd-v1.3.1, commit 87f901788e88df0760a3dc486fed022a2755e2e5)
-  Mudancas do StivenLVDK (bin\larp-amd\stivenlvdk-larp.patch), so de visual, menu e controle, para ficar igual ao nucleo NVIDIA:
-    - titulo da janela "StivenLVDK"; painel F9 e aviso de compilacao em preto e rosa; F9 com o FPS da geracao em destaque, CPU e RAM;
-    - menu F10 com o nome StivenLVDK, os mesmos nomes de opcoes e os botoes do controle no rodape;
-    - controle: teclas virtuais do controle ignoradas no teclado, controle ligado com prioridade nos botoes e cursor escondido;
-    - resolucoes do menu F10 em ordem crescente, com 2K e 4K identificados.
-  Nada de qualidade de imagem foi alterado. Nao e uma build oficial do LarpCity.
-  Os shaders de bin\larp-amd\shader-replace e as DLLs sao os do pacote oficial. Compilado com Rust 1.98.1, cargo build --release --locked -p larp.
+Nucleo AMD (experimental): bin\larp-amd\larp.exe = larp-amd 4.7.3, por iceboerg00 (fork do Larp, GPL-3.0-or-later), compilado pelo StivenLVDK.
+  Fonte original: https://github.com/iceboerg00/larp-amd  (tag amd-4.7.3, commit 3b762b7), que vem de https://github.com/larpcity/larp
+  Mudancas do StivenLVDK (bin\larp-amd\stivenlvdk-larp.patch):
+    - MVFG do Larp 1.3.1 trazido para esta base, de 2x a 6x;
+    - titulo da janela "StivenLVDK"; painel F9 e aviso de compilacao em preto e rosa, em portugues; F9 com o FPS da geracao em destaque;
+    - menu F10 com o nome StivenLVDK e os mesmos nomes de opcoes; efeitos de tela, campo de visao e correcao do clima trazidos do nucleo anterior;
+    - controle: teclas virtuais do controle ignoradas no teclado, controle ligado com prioridade nos botoes e cursor escondido.
+  XeSS Frame Generation: bin\larp-amd\xess, bibliotecas da Intel sem nenhuma alteracao (XeSS SDK 3.0.2; licenca em bin\larp-amd\xess\LICENSE.txt). Nas placas AMD vai ate 2x.
+  Nao e uma build oficial do larp-amd nem do LarpCity.
+  Os shaders de bin\larp-amd\shader-replace sao os da mesma fonte. Compilado com cargo build --release --locked -p larp.
 
 Gerador MFG Super Motion: bin\sm86 (dlssg_sm86, MIT, github.com/sdli1995/dlssg_for_sm86).
 Licencas: LICENSE.txt (GPL-3.0), bin\licencas-vodka\, bin\larp-amd\, bin\sm86\licencas\.

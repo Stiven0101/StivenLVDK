@@ -87,8 +87,12 @@ if ($Larp) {
     $env:LARP_CACHE_DIR = Join-Path $here 'cache-amd'
     Remove-Item env:LARP_DLSS_PRESET, env:LARP_OVERLAY_THEME, env:STIVENLVDK_RESOLUTION -ErrorAction SilentlyContinue   # o Larp le a resolution do settings.ini
     $env:LARP_LANGUAGE = 'pt-BR'
+    # ETAPA 111: sobras do nucleo AMD ate a v3.7, que nao combinam com os shaders do 4.7.3 (quem atualiza copiando por cima)
+    foreach ($s in '6871d6e4b3ac9a10', '926c46bab3b86bd6') { Remove-Item -LiteralPath (Join-Path $bin "larp-amd\shader-replace\$s.compute.interface") -ErrorAction SilentlyContinue }
     # o gerador da NVIDIA (dlss) nao existe na AMD: usa o MVFG
     if ((Test-Path $setIni) -and (Select-String -Path $setIni -Pattern '^\s*frame_generator\s*=\s*dlss\s*$' -Quiet)) { $env:LARP_FRAME_GENERATOR = 'mvfg' }
+    # ETAPA 102: o nucleo AMD 4.7.3 so liga o HDR10 pela variavel: vale a opcao hdr do settings.ini
+    if ((Test-Path $setIni) -and (Select-String -Path $setIni -Pattern '^\s*hdr\s*=\s*on\s*$' -Quiet)) { $env:LARP_HDR = '1' }
     if ($opt['fsr_fg_version'] -ne 'default') { $env:LARP_FSR_FG_VERSION = $opt['fsr_fg_version'] }
 } elseif ($Sm86) {
     # ETAPA 14/39: MFG Super Motion (dlssg_sm86) libera o DLSS Frame Generation na RTX 30 -> gerador 'dlss' no F10.
