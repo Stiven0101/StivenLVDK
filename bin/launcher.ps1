@@ -8,8 +8,9 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '3.6'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$appVersion  = '3.7'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
 $releasesUrl = 'https://github.com/Stiven0101/StivenLVDK/releases/latest'
+$discordUrl = 'https://discord.gg/ABzZbmVeUZ'   # ETAPA 98: convite que nao expira
 
 $state = @{ console = 'S'; mode = 'dlss'; mult = '4x'; preset = 'A' }
 if (Test-Path $stateFile) {
@@ -235,6 +236,20 @@ if (Test-Path $stateFile) {
               </ControlTemplate>
             </Button.Template>
           </Button>
+          <!-- ETAPA 98: servidor do Discord -->
+          <Button x:Name="BtnServer" Cursor="Hand" Margin="0,0,0,10">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border x:Name="b" Background="#1B1D33" BorderBrush="#5865F2" BorderThickness="1" CornerRadius="8" Padding="12,8">
+                  <StackPanel>
+                    <TextBlock Text="Servidor no Discord" Foreground="#AAB2FF" FontWeight="Bold" FontSize="12.5"/>
+                    <TextBlock Text="Ajuda, novidades e comunidade" Foreground="#A3A3B5" FontSize="11"/>
+                  </StackPanel>
+                </Border>
+                <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#2A2E57"/></Trigger></ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
           <Border Background="#18141A" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="12,9">
             <TextBlock FontSize="12" Foreground="{StaticResource Muted}"><Run Text="StivenLVDK" Foreground="#FF8CC2" FontWeight="Bold"/><Run x:Name="VerRun" Text="" Foreground="#FF8CC2" FontWeight="Bold"/><LineBreak/><Run Text="Larp + VODKA · até 6x" Foreground="#7C7C8E" FontSize="11"/></TextBlock>
           </Border>
@@ -267,6 +282,17 @@ if (Test-Path $stateFile) {
               <TextBlock x:Name="GpuWarnText" Style="{StaticResource Hint}" FontSize="13"/>
               <TextBlock x:Name="GpuWarnMore" Style="{StaticResource Hint}" FontSize="13"><Run Text="Outras versões do Larp, por placa: "/><Hyperlink x:Name="GpuWarnLink" NavigateUri="https://github.com/larpcity/larp/releases" Foreground="#FF8CC2">github.com/larpcity/larp/releases</Hyperlink></TextBlock>
             </StackPanel>
+          </Border>
+
+          <!-- ETAPA 95: teclas dentro do jogo. O F9 tem tres toques nos dois nucleos: FPS, painel completo, desligado -->
+          <Border Background="#120E12" BorderBrush="#2E1824" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,14">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="1.15*"/></Grid.ColumnDefinitions>
+              <Border Background="#24161F" BorderBrush="#FF2E88" BorderThickness="1" CornerRadius="5" Padding="9,3" VerticalAlignment="Center" Margin="0,0,12,0"><TextBlock Text="F10" FontSize="13" FontWeight="Bold" Foreground="#FF8CC2"/></Border>
+              <TextBlock Grid.Column="1" Style="{StaticResource Hint}" Margin="0,0,18,0" VerticalAlignment="Center" Text="Abre as configurações gráficas dentro do jogo. Aperte de novo para fechar."/>
+              <Border Grid.Column="2" Background="#24161F" BorderBrush="#FF2E88" BorderThickness="1" CornerRadius="5" Padding="9,3" VerticalAlignment="Center" Margin="0,0,12,0"><TextBlock Text="F9" FontSize="13" FontWeight="Bold" Foreground="#FF8CC2"/></Border>
+              <TextBlock Grid.Column="3" Style="{StaticResource Hint}" Margin="0" VerticalAlignment="Center" Text="Mostra o FPS. Aperte de novo para ver o painel completo e mais uma vez para desligar."/>
+            </Grid>
           </Border>
 
           <!-- geracao de quadros -->
@@ -472,7 +498,8 @@ if (Test-Path $stateFile) {
           <Border Style="{StaticResource Panel}" Padding="18,16,18,12">
             <StackPanel>
               <TextBlock Style="{StaticResource Section}" Text="7. DENTRO DO JOGO"/>
-              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="F10 abre as configurações. Q/E (LB/RB no controle) trocam de aba, as setas mudam a opção na hora e M troca para o menu clássico. F9 mostra o FPS."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="F10 abre as configurações. Q/E (LB/RB no controle) trocam de aba, as setas mudam a opção na hora e M troca para o menu clássico."/>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="F9 mostra o FPS. No segundo toque aparece o painel completo, e no terceiro o contador é desligado."/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Prefira o modo de exibição sem borda. Trocar o modo de exibição com a geração de quadros ligada pode congelar a tela por alguns segundos."/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Para mexer no settings.ini à mão, feche o jogo antes."/>
             </StackPanel>
@@ -482,6 +509,19 @@ if (Test-Path $stateFile) {
               <TextBlock Style="{StaticResource Section}" Text="8. CONTROLE"/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13.5" Margin="0,0,0,6" Text="Ligue o controle antes de abrir o jogo. Com ele ligado, o jogo mostra os botões do controle e esconde o cursor do mouse."/>
             </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,16">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Style="{StaticResource Section}" Margin="0,0,0,6" Text="DÚVIDAS E AJUDA"/>
+                <TextBlock Style="{StaticResource Hint}" FontSize="13.5"><Run Text="Precisa de ajuda ou tem alguma dúvida? Entre no servidor do Discord. Meu usuário: "/><Run Text="stiven2801" Foreground="#FF8CC2" FontWeight="Bold"/></TextBlock>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="BtnServerGuide" Style="{StaticResource Btn}" Content="Entrar no servidor" FontSize="12.5" Margin="0,0,8,0"/>
+                <Button x:Name="BtnDiscordGuide" Style="{StaticResource Btn}" Content="Copiar usuário" FontSize="12.5"/>
+              </StackPanel>
+            </Grid>
           </Border>
         </StackPanel>
       </ScrollViewer>
@@ -508,6 +548,7 @@ if (Test-Path $stateFile) {
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigida a fumaça e as explosões vermelhas/laranja à noite e em lugares fechados."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigido o chuviscado que aparecia no DLSS Ray Reconstruction."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Novas resoluções 16:10 (1920x1200, 2560x1600 e outras)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Resolução até 4K fácil de escolher no launcher e também no F10, em NVIDIA e AMD."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="DLSS padrão em Balanceado: melhor equilíbrio entre imagem e FPS."/></Grid>
             </StackPanel>
           </Border>
@@ -572,6 +613,19 @@ if (Test-Path $stateFile) {
               <TextBlock Style="{StaticResource Section}" Text="QUEM FEZ"/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13.5"><Run Text="Build feita por "/><Run Text="Stiven Melo" Foreground="#FF8CC2" FontWeight="Bold"/><Run Text=", um grande fã da franquia Grand Theft Auto desde 2006."/></TextBlock>
             </StackPanel>
+          </Border>
+          <Border Style="{StaticResource Panel}" Padding="18,16,18,16">
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock Style="{StaticResource Section}" Margin="0,0,0,6" Text="DÚVIDAS E AJUDA"/>
+                <TextBlock Style="{StaticResource Hint}" FontSize="13.5"><Run Text="Precisa de ajuda ou tem alguma dúvida? Entre no servidor do Discord. Meu usuário: "/><Run Text="stiven2801" Foreground="#FF8CC2" FontWeight="Bold"/></TextBlock>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="BtnServerAbout" Style="{StaticResource Btn}" Content="Entrar no servidor" FontSize="12.5" Margin="0,0,8,0"/>
+                <Button x:Name="BtnDiscord" Style="{StaticResource Btn}" Content="Copiar usuário" FontSize="12.5"/>
+              </StackPanel>
+            </Grid>
           </Border>
           <Border Style="{StaticResource Panel}" Padding="18,16,18,16">
             <StackPanel>
@@ -701,6 +755,15 @@ function Read-Image([string]$path) {
 }
 $logoImg = Read-Image (Join-Path $bin 'assets\logo.png')
 if ($logoImg) { $win.FindName('LogoImg').Source = $logoImg; $win.FindName('WelcomeLogo').Source = $logoImg }
+# ETAPA 95: contato no Discord, nas abas Sobre e Orientacoes
+foreach ($n in 'BtnDiscord', 'BtnDiscordGuide') {
+    $win.FindName($n).Add_Click({
+        try { [Windows.Clipboard]::SetText('stiven2801'); $this.Content = 'Copiado!' }
+        catch { $this.Content = 'Tente de novo' }
+    })
+}
+# ETAPA 98: convite permanente do servidor, no menu lateral e nas abas Sobre e Orientacoes
+foreach ($n in 'BtnServer', 'BtnServerAbout', 'BtnServerGuide') { $win.FindName($n).Add_Click({ Start-Process $discordUrl }) }
 $win.AddHandler([Windows.Documents.Hyperlink]::RequestNavigateEvent, [Windows.Navigation.RequestNavigateEventHandler]{ param($s, $e) Start-Process $e.Uri.AbsoluteUri; $e.Handled = $true })
 $iconFile = Join-Path $bin 'assets\icon.ico'
 if (Test-Path $iconFile) { try { $win.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([Uri]$iconFile) } catch {} }
@@ -866,6 +929,7 @@ Update-Ui
 Show-GameDir
 if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'fixes') { $win.FindName('NavFixes').IsChecked = $true }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'about') { $win.FindName('NavAbout').IsChecked = $true }   # so para conferir o visual
+if ($env:STIVENLARP_LAUNCHER_PAGE -eq 'guidefim') { $win.FindName('NavGuide').IsChecked = $true; $win.FindName('PageGuide').ScrollToEnd() }   # so para conferir o visual
 if ($env:STIVENLARP_LAUNCHER_FORCE_WELCOME) { $ui.Welcome.Visibility = 'Visible' }   # so para conferir o visual
 
 # ETAPA 66: orientacao do arquivo de paginacao. A janela so aparece na primeira vez; depois fica na aba Orientacoes.
@@ -1025,6 +1089,28 @@ function Update-GraphicsPage {
         $txt.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $about; FontSize = 12; Foreground = '#A3A3B5'; TextWrapping = 'Wrap'; Margin = '0,2,0,0' })) | Out-Null
         $g.Children.Add($txt) | Out-Null
 
+        if ($key -eq 'resolution') {
+            # ETAPA 100: todas as resolucoes a vista, cada uma num botao
+            $sizes = New-Object Windows.Controls.WrapPanel -Property @{ Margin = '0,10,0,0' }
+            $info = @{ Sec = $sec; Key = $key; Label = $label }
+            foreach ($o in $opts) {
+                $name = $sizeNames[$o]; if (-not $name) { $name = $o }
+                $sub = $(if ($o -eq 'default') { 'do jogo' } elseif ($name -eq $o) { 'personalizada' } else { $o })
+                $rb = New-Object Windows.Controls.RadioButton -Property @{ GroupName = 'gres'; Style = $win.FindResource('Pill'); Tag = @($info, $o); Margin = '0,0,8,0'; MinWidth = 96 }
+                $sp = New-Object Windows.Controls.StackPanel
+                $sp.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $name; FontWeight = 'SemiBold'; FontSize = 13; HorizontalAlignment = 'Center' })) | Out-Null
+                $sp.Children.Add((New-Object Windows.Controls.TextBlock -Property @{ Text = $sub; FontSize = 11; Foreground = '#A3A3B5'; HorizontalAlignment = 'Center' })) | Out-Null
+                $rb.Content = $sp
+                if ($o -eq $cur) { $rb.IsChecked = $true }
+                $rb.Add_Checked({ param($s, $e) Set-GraphicsResolution $s.Tag[0] $s.Tag[1] })
+                $sizes.Children.Add($rb) | Out-Null
+            }
+            $txt.Children.Add($sizes) | Out-Null
+            $txt.Margin = '0'
+            $card.Child = $g
+            $list.Children.Add($card) | Out-Null
+            continue
+        }
         $pick = New-Object Windows.Controls.StackPanel -Property @{ Orientation = 'Horizontal'; VerticalAlignment = 'Center' }
         [Windows.Controls.Grid]::SetColumn($pick, 1)
         $prev = New-Object Windows.Controls.Button -Property @{ Content = '‹'; Width = 34; FontSize = 16; Style = $win.FindResource('Btn'); Padding = '0' }
@@ -1040,6 +1126,16 @@ function Update-GraphicsPage {
         $card.Child = $g
         $list.Children.Add($card) | Out-Null
     }
+}
+
+# ETAPA 100
+$sizeNames = @{ 'default' = 'Padrão'; '1280x720' = '720p'; '1664x936' = '936p'; '1920x1080' = '1080p'; '2560x1440' = '2K'; '3840x2160' = '4K' }
+function Set-GraphicsResolution($info, [string]$v) {
+    if (Test-GameOpen) { $ui.Status.Text = 'Feche o jogo antes de mudar a resolução aqui (ou use o F10 dentro do jogo).'; Update-GraphicsPage; return }
+    try {
+        Set-IniKey $settingsIni $info.Sec $info.Key $v
+        $ui.Status.Text = "Salvo: $($info.Label) = $(if ($v -eq 'default') { 'padrão do jogo' } else { $v })"
+    } catch { $ui.Status.Text = "Não deu para salvar: $($_.Exception.Message)" }
 }
 
 function Step-GraphicsValue($info, [int]$dir) {

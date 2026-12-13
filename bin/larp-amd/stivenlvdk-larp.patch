@@ -1,3 +1,28 @@
+diff --git a/crates/larp-game/src/settings.rs b/crates/larp-game/src/settings.rs
+index 030d7ea..4cb591d 100644
+--- a/crates/larp-game/src/settings.rs
++++ b/crates/larp-game/src/settings.rs
+@@ -370,14 +370,14 @@ pub const SETTINGS: &[Setting] = &[
+         // buffers again for a changed size.
+         target: Target::OutputSize { width_at: 0x654, height_at: 0x658 },
+         choices: &[
++            c("1280x720", size(1280, 720)),
++            c("1664x936", size(1664, 936)),
++            c("1920x1080", size(1920, 1080)),
++            c("2560x1440", size(2560, 1440)),
+             c("3840x2160", size(3840, 2160)),
+-            c("5120x1440", size(5120, 1440)),
+-            c("3440x1440", size(3440, 1440)),
+             c("3840x1200", size(3840, 1200)),
+-            c("2560x1440", size(2560, 1440)),
+-            c("1920x1080", size(1920, 1080)),
+-            c("1664x936", size(1664, 936)),
+-            c("1280x720", size(1280, 720)),
++            c("3440x1440", size(3440, 1440)),
++            c("5120x1440", size(5120, 1440)),
+         ],
+         when: When::Start("the title makes its window and back buffers at this size once, at start"),
+         env: Some("LARP_RESOLUTION"),
 diff --git a/crates/larp-gpu/src/host.rs b/crates/larp-gpu/src/host.rs
 index c04e83d..d9443a9 100644
 --- a/crates/larp-gpu/src/host.rs
@@ -807,6 +832,25 @@ index 1f00a7d..d918bb4 100644
      if target != 0
          && !matches!(message, wm::WM_INPUT | wm::WM_DESTROY | wm::WM_NCDESTROY)
          && raw_input_hwnd() == 0
+diff --git a/crates/larp-hle/src/settings.rs b/crates/larp-hle/src/settings.rs
+index 820454d..3bcf05d 100644
+--- a/crates/larp-hle/src/settings.rs
++++ b/crates/larp-hle/src/settings.rs
+@@ -487,6 +487,14 @@ fn display_choice(target: Target, text: &str) -> String {
+     if target == Target::Language {
+         return larp_core::i18n::language_name(text).unwrap_or(text).to_owned();
+     }
++    // StivenLVDK: the names players know these sizes by.
++    if let Target::OutputSize { .. } = target {
++        return match text {
++            "2560x1440" => "2560x1440 (2K)".to_owned(),
++            "3840x2160" => "3840x2160 (4K)".to_owned(),
++            _ => text.to_owned(),
++        };
++    }
+     let key = match text {
+         "off" => Some("menu.choice.off"),
+         "on" => Some("menu.choice.on"),
 diff --git a/crates/larp-hle/src/settings/look.rs b/crates/larp-hle/src/settings/look.rs
 index 607d189..57101ab 100644
 --- a/crates/larp-hle/src/settings/look.rs

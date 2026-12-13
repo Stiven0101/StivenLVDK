@@ -1,8 +1,67 @@
+diff --git a/apps/larp/src/mods.rs b/apps/larp/src/mods.rs
+index bdca9ac..dd83f1f 100644
+--- a/apps/larp/src/mods.rs
++++ b/apps/larp/src/mods.rs
+@@ -178,7 +178,9 @@ pub fn start_ultrawide(game_dir: Option<&Path>) {
+ /// [`larp_ultrawide`]'s any-resolution patches, which this then starts
+ /// with that size whatever the Ultrawide toggle says.
+ fn unlisted_resolution() -> Option<(u32, u32)> {
+-    let text = std::env::var("LARP_RESOLUTION").ok()?;
++    // StivenLVDK: the launcher names the size chosen in `settings.ini` here: the mods
++    // start before that file is read, and LARP_RESOLUTION would fix the F10 row.
++    let text = std::env::var("LARP_RESOLUTION").or_else(|_| std::env::var("STIVENLVDK_RESOLUTION")).ok()?;
+     let (w, h) = larp_game::settings::output_choice(&text)?;
+     (!larp_game::settings::title_lists(w, h)).then_some((w, h))
+ }
 diff --git a/crates/larp-game/src/settings.rs b/crates/larp-game/src/settings.rs
-index 0622141..a7f4ffa 100644
+index 0622141..eaa7a79 100644
 --- a/crates/larp-game/src/settings.rs
 +++ b/crates/larp-game/src/settings.rs
-@@ -491,7 +491,7 @@ pub const SETTINGS: &[Setting] = &[
+@@ -278,10 +278,11 @@ impl Setting {
+ 
+ 
+     /// Whether the option is given at the launch alone, by its environment
+-    /// variable: the output size, which the launcher passes through
+-    /// `LARP_RESOLUTION` instead of writing into `settings.ini`.
++    /// variable. StivenLVDK: none is. The output size is read from
++    /// `settings.ini` and chosen in the F10 menu too (`LARP_RESOLUTION`
++    /// still wins over the file).
+     pub const fn at_launch(&self) -> bool {
+-        matches!(self.target, Target::OutputSize { .. })
++        false
+     }
+ }
+ 
+@@ -369,18 +370,18 @@ pub const SETTINGS: &[Setting] = &[
+         // camera, the UI and the render pools its aspect.
+         target: Target::OutputSize { width_at: 0x654, height_at: 0x658 },
+         choices: &[
+-            c("3840x2400", size(3840, 2400)),
+-            c("3840x2160", size(3840, 2160)),
+-            c("2560x1600", size(2560, 1600)),
+-            c("2560x1440", size(2560, 1440)),
+-            c("1920x1200", size(1920, 1200)),
+-            c("1920x1080", size(1920, 1080)),
+-            c("1680x1050", size(1680, 1050)),
+-            c("1664x936", size(1664, 936)),
+-            c("1280x800", size(1280, 800)),
+             c("1280x720", size(1280, 720)),
++            c("1280x800", size(1280, 800)),
++            c("1664x936", size(1664, 936)),
++            c("1680x1050", size(1680, 1050)),
++            c("1920x1080", size(1920, 1080)),
++            c("1920x1200", size(1920, 1200)),
++            c("2560x1440", size(2560, 1440)),
++            c("2560x1600", size(2560, 1600)),
++            c("3840x2160", size(3840, 2160)),
++            c("3840x2400", size(3840, 2400)),
+         ],
+-        when: When::Start("the title makes its window and back buffers at this size once, at start"),
++        when: When::Start("o jogo cria a janela neste tamanho uma vez só, ao abrir"),
+         env: Some("LARP_RESOLUTION"),
+     },
+     Setting {
+@@ -491,7 +492,7 @@ pub const SETTINGS: &[Setting] = &[
          label: "Frame generation",
          about: "Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.",
          target: Target::FrameGeneration,
@@ -832,7 +891,7 @@ index 7c6bbe9..31d4c31 100644
              }
              wm::WM_KILLFOCUS => forget_buttons(),
 diff --git a/crates/larp-hle/src/settings.rs b/crates/larp-hle/src/settings.rs
-index 6ec46a3..9f5c04e 100644
+index 6ec46a3..f030e10 100644
 --- a/crates/larp-hle/src/settings.rs
 +++ b/crates/larp-hle/src/settings.rs
 @@ -23,7 +23,9 @@
@@ -884,6 +943,36 @@ index 6ec46a3..9f5c04e 100644
              t => s.choices.iter().find(|c| c.text.eq_ignore_ascii_case(t)).map(|c| c.value),
          },
          // One of the title's sizes, by its text (`2560x1440`).
+@@ -442,9 +464,10 @@ pub fn load(path: PathBuf) {
+         }
+     );
+     for o in opts.iter().filter(|o| matches!(o.def.target, Target::OutputSize { .. })) {
+-        let given = match &o.env {
+-            Some((_, v)) => format!("{} from {}", o.number(*v), o.def.env.unwrap_or_default()),
+-            None => "the title's own, its saved setting".to_owned(),
++        let given = match (&o.env, o.written()) {
++            (Some((_, v)), _) => format!("{} from {}", o.number(*v), o.def.env.unwrap_or_default()),
++            (None, Some(v)) => format!("{} from settings.ini", o.number(v)),
++            (None, None) => "the title's own, its saved setting".to_owned(),
+         };
+         println!("resolution     the title's output size this run: {given}");
+     }
+@@ -459,13 +482,13 @@ pub fn load(path: PathBuf) {
+     });
+ }
+ 
+-/// The output size this run asks for (the environment's); `None` where the
++/// The output size this run asks for (the environment's, else the file's); `None` where the
+ /// title keeps its own saved one. Known from [`load`] on.
+ pub fn output_size() -> Option<(u32, u32)> {
+     let guard = state();
+     let s = guard.as_ref()?;
+     let o = s.opts.iter().find(|o| matches!(o.def.target, Target::OutputSize { .. }))?;
+-    o.env.as_ref().map(|(_, v)| size_of(*v))
++    o.written().map(size_of)
+ }
+ 
+ /// Whether this run keeps one of the title's screen effects (the variable's value, else the
 diff --git a/crates/larp-hle/src/settings/file.rs b/crates/larp-hle/src/settings/file.rs
 index 26ab1d3..6a0b53a 100644
 --- a/crates/larp-hle/src/settings/file.rs

@@ -122,7 +122,7 @@ pub(super) fn label(key: &str, en: &'static str) -> &'static str {
 /// The option's help, two lines of the panel at most (about 145 characters).
 pub(super) fn about(key: &str, en: &'static str) -> &'static str {
     match key {
-        "resolution" => "Tamanho de saída em que o jogo renderiza: a janela, os buffers e os alvos medidos pela saída.",
+        "resolution" => "Tamanho da imagem do jogo. 2K e 4K são mais nítidos e bem mais pesados: com 8 GB de memória de vídeo ou menos, prefira 1080p.",
         "display_mode" => "Sem bordas: ocupa o monitor todo, Alt+Tab instantâneo (padrão). Janela: janela comum com moldura. Alt+Enter alterna.",
         "hdr" => "Saída HDR10 (BT.2020 PQ). Precisa do HDR do Windows ligado no monitor; senão volta para SDR.",
         "frame_rate" => "Quadros por segundo que o jogo busca: o intervalo de quadro pedido e o menor passo do relógio do jogo.",
@@ -229,6 +229,8 @@ fn word(text: &str) -> &str {
         "2 levels down" => "2 níveis abaixo",
         "auto (1.5s)" => "auto (1,5s)",
         "press Enter" => "aperte Enter",
+        "2560x1440" => "2560x1440 (2K)",
+        "3840x2160" => "3840x2160 (4K)",
         _ => text,
     }
 }

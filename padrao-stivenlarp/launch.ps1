@@ -75,16 +75,17 @@ $env:LARP_PROMPTS = 'auto'
 # Formato do VODKA: preset base + cores trocadas, separados por ';'. Para voltar ao laranja do VODKA, apague a linha.
 $env:LARP_OVERLAY_THEME = 'obsidian;bg=#0B0B0F;bg-elevated=#121218;surface=#18141A;surface-hover=#24161F;border=#2A2A36;border-strong=#5A2440;fg=#F2F2F5;fg-muted=#A3A3B5;fg-subtle=#7C7C8E;accent=#FF2E88'
 # $env:LARP_TRAINER = '1'          # ETAPA 39: o VODKA nao tem esta chave
-# ETAPA 39: resolucao. O VODKA ignora a "resolution" do settings.ini e so aceita LARP_RESOLUTION.
+# ETAPA 100: o nosso vodka.exe le a "resolution" do settings.ini, e ela tambem muda no F10. LARP_RESOLUTION nao e mais usada
+# (ela travava a linha no F10); STIVENLVDK_RESOLUTION so avisa o tamanho cedo, para as resolucoes 16:10.
 $setIni = Join-Path $here 'data\7952987A\settings.ini'
 if (Test-Path $setIni) {
     $res = Select-String -Path $setIni -Pattern '^\s*resolution\s*=\s*([0-9]+x[0-9]+)' | Select-Object -First 1
-    if ($res) { $env:LARP_RESOLUTION = $res.Matches[0].Groups[1].Value }
+    if ($res) { $env:STIVENLVDK_RESOLUTION = $res.Matches[0].Groups[1].Value } else { Remove-Item env:STIVENLVDK_RESOLUTION -ErrorAction SilentlyContinue }
 }
 if ($Larp) {
     # ETAPA 80: nucleo do Larp (AMD). Os shaders dele nao servem no VODKA: cache em outra pasta. Saves e settings.ini sao os mesmos.
     $env:LARP_CACHE_DIR = Join-Path $here 'cache-amd'
-    Remove-Item env:LARP_DLSS_PRESET, env:LARP_OVERLAY_THEME, env:LARP_RESOLUTION -ErrorAction SilentlyContinue   # o Larp le a resolution do settings.ini
+    Remove-Item env:LARP_DLSS_PRESET, env:LARP_OVERLAY_THEME, env:STIVENLVDK_RESOLUTION -ErrorAction SilentlyContinue   # o Larp le a resolution do settings.ini
     $env:LARP_LANGUAGE = 'pt-BR'
     # o gerador da NVIDIA (dlss) nao existe na AMD: usa o MVFG
     if ((Test-Path $setIni) -and (Select-String -Path $setIni -Pattern '^\s*frame_generator\s*=\s*dlss\s*$' -Quiet)) { $env:LARP_FRAME_GENERATOR = 'mvfg' }

@@ -1,4 +1,4 @@
-picture|resolution|Resolução|3840x2160;2560x1440;1920x1080;1664x936;1280x720|Tamanho de saída em que o jogo renderiza: a janela, os buffers e os alvos medidos pela saída.
+picture|resolution|Resolução|1280x720;1664x936;1920x1080;2560x1440;3840x2160|Tamanho da imagem do jogo. 2K e 4K são mais nítidos e bem mais pesados: com 8 GB de memória de vídeo ou menos, prefira 1080p. Vale na próxima vez que você abrir o jogo.
 picture|display_mode|Modo de janela|borderless;windowed|Sem bordas: ocupa o monitor todo, Alt+Tab instantâneo (padrão). Janela: janela comum com moldura. Alt+Enter alterna.
 picture|hdr|HDR10|off;on|Saída HDR10 (BT.2020 PQ). Precisa do HDR do Windows ligado no monitor; senão volta para SDR.
 picture|frame_rate|Limite de FPS|20;30;40;60|Quadros por segundo que o jogo busca: o intervalo de quadro pedido e o menor passo do relógio do jogo.

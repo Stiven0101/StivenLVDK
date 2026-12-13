@@ -61,7 +61,7 @@ No launcher, a aba **Correções realizadas** lista tudo o que foi corrigido na 
 
 ## Gráficos Avançados
 
-No launcher, a aba **Gráficos Avançados** traz as mesmas opções gráficas do F10 (resolução, upscaler, sombras, texturas, água…), separadas em abas por categoria. Cada mudança é salva na hora no `data\7952987A\settings.ini`, que é o mesmo arquivo que o jogo e o F10 usam.
+No launcher, a aba **Gráficos Avançados** traz as mesmas opções gráficas do F10 (resolução, upscaler, sombras, texturas, água…), separadas em abas por categoria. Cada mudança é salva na hora no `data\7952987A\settings.ini`, que é o mesmo arquivo que o jogo e o F10 usam. A resolução (720p, 936p, 1080p, 2K ou 4K) também muda dentro do jogo, no F10, e vale na próxima vez que você abrir.
 
 ## Requisitos
 
