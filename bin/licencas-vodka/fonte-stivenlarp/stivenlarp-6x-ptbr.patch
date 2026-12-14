@@ -729,7 +729,7 @@ index a455932..55fe4bf 100644
  
          #[test]
 diff --git a/crates/larp-gpu/src/pipeline/make.rs b/crates/larp-gpu/src/pipeline/make.rs
-index 2faebd3..1f4b278 100644
+index 2faebd3..41743cb 100644
 --- a/crates/larp-gpu/src/pipeline/make.rs
 +++ b/crates/larp-gpu/src/pipeline/make.rs
 @@ -2071,7 +2071,7 @@ fn progress_panel(made: u64, of: u64, pressure: Option<Pressure>) -> crate::over
@@ -741,6 +741,46 @@ index 2faebd3..1f4b278 100644
                      Span { column: COLUMNS - count.len() as u16, text: count, tone: Tone::Value },
                  ],
              },
+@@ -2083,15 +2083,14 @@ fn progress_panel(made: u64, of: u64, pressure: Option<Pressure>) -> crate::over
+     };
+     if let Some(Pressure { resource, slots }) = pressure {
+         let resource = match resource {
+-            super::MemoryLimit::Commit => "Windows commit",
+-            super::MemoryLimit::Ram => "available RAM",
++            super::MemoryLimit::Commit => "Pouca memória virtual",
++            super::MemoryLimit::Ram => "Pouca RAM livre",
+         };
+-        let workers = if slots == 1 { "worker" } else { "workers" };
+         panel.rows.push(Row {
+             band: Band::Plain,
+             spans: vec![Span {
+                 column: 0,
+-                text: format!("Low {resource} - up to {slots} {workers}"),
++                text: format!("{resource}: até {slots} por vez"),
+                 tone: Tone::Value,
+             }],
+         });
+@@ -3988,15 +3987,15 @@ mod tests {
+         let p = Arc::new(Pending::new(Vec::new(), None));
+         assert_eq!(queue.push(&p, QUEUED), Some(true));
+         for (commit, phys, message) in [
+-            (1917, 6527, "Low Windows commit - up to 2 workers"),
+-            (6527, 1917, "Low available RAM - up to 2 workers"),
+-            (6527, 900, "Low available RAM - up to 1 worker"),
+-            (6527, 2500, "Low available RAM - up to 2 workers"),
++            (1917, 6527, "Pouca memória virtual: até 2 por vez"),
++            (6527, 1917, "Pouca RAM livre: até 2 por vez"),
++            (6527, 900, "Pouca RAM livre: até 1 por vez"),
++            (6527, 2500, "Pouca RAM livre: até 2 por vez"),
+         ] {
+             assert!(queue.pause_for_memory(2, || Some((commit << 20, phys << 20))));
+             let panel = progress_panel(17, 42, queue.pressure(8));
+             assert_eq!(panel.rows[2].spans[0].text, message);
+-            assert!(message.len() <= usize::from(panel.columns));
++            assert!(message.chars().count() <= usize::from(panel.columns));
+             assert_eq!(queue.pressure(1), None);
+         }
+         assert_eq!(queue.pressure(2), None);
 diff --git a/crates/larp-gpu/src/rt.rs b/crates/larp-gpu/src/rt.rs
 index e7aa054..f7febb9 100644
 --- a/crates/larp-gpu/src/rt.rs
