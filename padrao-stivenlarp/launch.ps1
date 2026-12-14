@@ -19,6 +19,11 @@ $here = Split-Path -Parent $bin
 $placa = Select-Gpu @(Get-GpuList)
 if ($placa.Vendor -eq 'amd') { $Larp = $true }
 $core = if ($Larp) { 'larp-amd\larp.exe' } else { 'vodka.exe' }
+# ETAPA 113: a GTX serie 16 (1630, 1650, 1660) nao tem o ray tracing que o jogo usa: sombras pretas e pixels coloridos.
+# Nucleo so para ela, com a correcao do EkaL (KittyX FPS). As RTX continuam no vodka.exe de sempre.
+$Gtx16 = -not $Larp -and $placa.Name -match '\bGTX\s*16\d\d' -and $placa.Name -notmatch 'RTX' -and
+    (Test-Path (Join-Path $bin 'vodka-gtx16.exe')) -and (Test-Path (Join-Path $bin 'shader-replace-gtx16'))
+if ($Gtx16) { $core = 'vodka-gtx16.exe' }
 # ETAPA 26: sem o vodka.exe, quase sempre e o codigo-fonte do GitHub (Code > Download ZIP) no lugar do pacote da Release.
 if (-not (Test-Path (Join-Path $bin $core))) {
     Write-Host ''
@@ -70,6 +75,10 @@ $env:LARP_PRELOAD_THREADS = '4'      # ETAPA 30/31: 4 threads compilando shaders
 # ETAPA 2: resolucao interna fina. 0.5 = performance (atual). Tire o # e teste 0.45 (mais FPS) ou 0.55 (mais nitido).
 # $env:LARP_UPSCALER_SCALE = '0.5'
 $env:LARP_DS_TRIGGERS = '1'
+if ($Gtx16) {   # ETAPA 113
+    $env:LARP_RT = 'miss'
+    $env:LARP_SHADER_REPLACE = Join-Path $bin 'shader-replace-gtx16'
+}
 $env:LARP_PROMPTS = 'auto'
 # ETAPA 40: cores do StivenLVDK (preto e rosa) no F9 (HUD), no F10 (menu) e no aviso "Compiling pipelines".
 # Formato do VODKA: preset base + cores trocadas, separados por ';'. Para voltar ao laranja do VODKA, apague a linha.

@@ -7,6 +7,11 @@ tasklist /FI "IMAGENAME eq vodka.exe" | find /I "vodka.exe" >nul && (
     pause
     exit /b 1
 )
+tasklist /FI "IMAGENAME eq vodka-gtx16.exe" | find /I "vodka-gtx16.exe" >nul && (
+    echo Feche o jogo antes de restaurar o padrao.
+    pause
+    exit /b 1
+)
 tasklist /FI "IMAGENAME eq larp.exe" | find /I "larp.exe" >nul && (
     echo Feche o jogo antes de restaurar o padrao.
     pause

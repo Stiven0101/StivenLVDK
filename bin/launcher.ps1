@@ -8,7 +8,7 @@ $here = Split-Path -Parent $bin
 $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
 $sm86Ini     = Join-Path $bin 'sm86\dlssg_sm86.ini'
 $stateFile   = Join-Path $bin 'launcher.json'
-$appVersion  = '3.8'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
+$appVersion  = '3.9'   # versao deste pacote: suba a cada Release (tag vX.Y no GitHub)
 $releasesUrl = 'https://github.com/Stiven0101/StivenLVDK/releases/latest'
 $discordUrl = 'https://discord.gg/ABzZbmVeUZ'   # ETAPA 98: convite que nao expira
 
@@ -576,7 +576,7 @@ if (Test-Path $stateFile) {
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Correção oficial da NVIDIA para os blocos que apareciam nas sombras do sol."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Menos uso de memória RAM: acabou com os congelamentos em PCs com 16 GB."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Shaders compilados em 4 threads: a primeira abertura fica mais rápida."/></Grid>
-              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Núcleo trocado para o VODKA, mais rápido e estável, e atualizado para a versão 0.6.3."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Núcleo trocado para o VODKA, mais rápido e estável."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Suporte experimental a placas AMD: o launcher detecta a placa e abre o núcleo do Larp nas AMD e o VODKA nas NVIDIA."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Núcleo para AMD trocado para o larp-amd 4.7.3, com todas as nossas melhorias mantidas."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Abertura em uns 10 segundos depois da primeira vez (VODKA 0.5.5)."/></Grid>
@@ -585,6 +585,14 @@ if (Test-Path $stateFile) {
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigidos os blocos brancos e rosa na fumaça das boates (VODKA 0.6.1)."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Menos travadas ao mirar, dar zoom e em tiroteios (VODKA 0.6.1 e 0.6.2)."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="O menu inicial responde enquanto os pipelines compilam (VODKA 0.6.3)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Núcleo NVIDIA atualizado para o VODKA 0.7.1, com o 6x, o português e o visual do StivenLVDK mantidos."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Sombras: correção para os blocos quadrados e o granulado perto de lâmpadas (VODKA 0.7.0)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Água: correção para os pontos coloridos e as franjas claras na beira, à noite (VODKA 0.7.1)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Fumaça e partículas: correção para o pisca-pisca e as texturas trocadas (VODKA 0.7.1)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="O jogo salva em segundo plano, para não travar a imagem enquanto grava (VODKA 0.7.0)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Campo de visão em 1ª pessoa e tamanho do painel F9 ajustáveis no F10."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="GTX série 16 (1630, 1650 e 1660): núcleo próprio com correção de luz e sombras, em teste. Correção de EkaL (KittyX FPS)."/></Grid>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Aviso ao clicar em JOGAR com o RivaTuner aberto junto com o MFG Super Motion, que podia fechar o jogo na abertura."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigida a fumaça e as explosões vermelhas/laranja à noite e em lugares fechados."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Corrigido o chuviscado que aparecia no DLSS Ray Reconstruction."/></Grid>
               <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="&#x2714;" Foreground="#FF2E88" FontSize="11" Margin="0,2,0,0"/><TextBlock Grid.Column="1" Style="{StaticResource Hint}" FontSize="13.5" TextWrapping="Wrap" Text="Novas resoluções 16:10 (1920x1200, 2560x1600 e outras)."/></Grid>
@@ -675,6 +683,7 @@ if (Test-Path $stateFile) {
               <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,8"><Run Text="Larp (LarpCity), o projeto original e base das features, GPL-3.0: "/><Hyperlink NavigateUri="https://github.com/larpcity/larp" Foreground="#FF8CC2">github.com/larpcity/larp</Hyperlink></TextBlock>
               <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,8"><Run Text="larp-amd, por iceboerg00, GPL-3.0 (a base do núcleo para AMD): "/><Hyperlink NavigateUri="https://github.com/iceboerg00/larp-amd" Foreground="#FF8CC2">github.com/iceboerg00/larp-amd</Hyperlink></TextBlock>
               <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,8"><Run Text="VODKA, por skuza, GPL-3.0 (o núcleo para NVIDIA, aqui recompilado com 6x e em português): "/><Hyperlink NavigateUri="https://github.com/skuza-oss/vodka" Foreground="#FF8CC2">github.com/skuza-oss/vodka</Hyperlink></TextBlock>
+              <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,8" Text="Correção de luz e sombras para GTX série 16: EkaL (KittyX FPS)."/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13" Margin="0,0,0,8" Text="MFG Super Motion (dlssg_sm86), por sdli1995, MIT."/>
               <TextBlock Style="{StaticResource Hint}" FontSize="13" Text="NVIDIA Streamline e DLSS. Intel XeSS Frame Generation."/>
             </StackPanel>
@@ -907,6 +916,11 @@ if ($gpu.Gtx) {
     $win.FindName('FsrBadge').Visibility = 'Visible'
     $win.FindName('GpuWarnTitle').Text = 'Placa GTX: sem suporte oficial'
     $win.FindName('GpuWarnText').Text = "Sua placa: $($gpu.Name). O StivenLVDK é feito para RTX, e o DLSS não existe nas GTX. Para tentar, use o FSR 3 FG, Series S e 1280x720. Há relatos de FPS baixo, interiores muito escuros e, em algumas GTX, jogo quase sem imagem."
+    # ETAPA 113: a serie 16 tem um nucleo proprio (o launch.ps1 escolhe)
+    if ($gpu.Name -match '\bGTX\s*16\d\d' -and (Test-Path (Join-Path $bin 'vodka-gtx16.exe')) -and (Test-Path (Join-Path $bin 'shader-replace-gtx16'))) {
+        $win.FindName('GpuWarnTitle').Text = 'Placa GTX 16: correção em teste'
+        $win.FindName('GpuWarnText').Text = "Sua placa: $($gpu.Name). O jogo abre com um núcleo próprio para a série 16, com a correção do EkaL (KittyX FPS) para as sombras pretas e os pixels coloridos. Ela desliga o ray tracing, que a placa não tem. Use o FSR 3 FG e o Series S."
+    }
     $win.FindName('GpuWarnMore').Visibility = 'Collapsed'
     $win.FindName('GpuWarn').Visibility = 'Visible'
 }
@@ -1018,7 +1032,7 @@ function Set-IniValue([string]$path, [string]$key, [string]$value, [string]$sep)
     [IO.File]::WriteAllText($path, $text)
 }
 
-function Test-GameOpen { [bool](Get-Process vodka, larp -ErrorAction SilentlyContinue) }
+function Test-GameOpen { [bool](Get-Process vodka, vodka-gtx16, larp -ErrorAction SilentlyContinue) }
 
 # --- ETAPA 44: pagina Graficos Avancados ---
 # bin\graficos-avancados.txt: secao|chave|nome|valor1;valor2;...|descricao (tirado do codigo do VODKA).
@@ -1262,6 +1276,13 @@ public static class StivenHags {
     return 'unknown'
 }
 
+# ETAPA 112: o RivaTuner (contador de FPS do MSI Afterburner) e o MFG Super Motion juntos fecham o jogo na abertura
+# (RTSSHooks64.dll, logo depois de "MFG Unlocker: DLL loaded"; visto em dois PCs).
+function Test-RivaTuner {
+    if ($env:STIVENLARP_LAUNCHER_FAKE_RTSS) { return $env:STIVENLARP_LAUNCHER_FAKE_RTSS -eq 'on' }   # so para testar o aviso
+    return [bool](Get-Process -Name 'RTSS', 'RTSSHooksLoader', 'RTSSHooksLoader64' -ErrorAction SilentlyContinue)
+}
+
 $ui.BtnPlay.Add_Click({
     try {
         if (Test-GameOpen) { $ui.Status.Text = 'O jogo já está aberto.'; return }
@@ -1279,6 +1300,16 @@ $ui.BtnPlay.Add_Click({
             if ([Windows.MessageBox]::Show($msg, 'StivenLVDK', 'YesNo', 'Warning', 'No') -ne 'Yes') { return }
         }
         $mode = Get-Mode; $mult = Get-Mult; $fgOn = -not $ui.FgOff.IsChecked
+        $chosenMode = $mode; $chosenMult = $mult   # o que fica guardado para a proxima vez
+        # ETAPA 112: o Super Motion carrega mesmo com a geracao de quadros desligada, entao o aviso vale nos dois casos
+        if ($mode -eq 'dlss' -and -not $gpu.Amd -and (Test-RivaTuner)) {
+            $other = if ($gpu.Rtx40 -or $gpu.Rtx50) { 'native' } else { 'fsr' }
+            $otherName = if ($other -eq 'native') { 'DLSS FG nativo' } else { 'FSR 3 FG' }
+            $msg = "O RivaTuner (o contador de FPS que vem com o MSI Afterburner) está aberto.`n`nJunto com o MFG Super Motion, ele pode fechar o jogo logo na abertura.`n`nSim: jogar com o $otherName desta vez.`nNão: jogar assim mesmo.`nCancelar: voltar, para você fechar o RivaTuner e o MSI Afterburner.`n`nPara ver o FPS sem ele, use a tecla F9 dentro do jogo."
+            $answer = [Windows.MessageBox]::Show($msg, 'StivenLVDK', 'YesNoCancel', 'Warning')
+            if ($answer -eq 'Yes') { $mode = $other; if (-not $gpu.Rtx50) { $mult = '2x' } }
+            elseif ($answer -ne 'No') { return }
+        }
         # ETAPA 27: o DLSS Frame Generation (MFG Super Motion e o nativo) exige o Agendamento de GPU do Windows
         if ($fgOn -and $mode -in 'dlss', 'native') {
             # ETAPA 32: estado real pelo driver; o registro sozinho dava falso "desligado"
@@ -1301,7 +1332,7 @@ $ui.BtnPlay.Add_Click({
         Set-IniValue $settingsIni 'frame_generator' $generator ' = '
         Set-IniValue $settingsIni 'frame_generation' $(if ($fgOn) { $mult } else { 'off' }) ' = '
         if ($mode -eq 'dlss') { Set-IniValue $sm86Ini 'Preset' $preset '=' }
-        $state.console = $console; $state.mode = $mode; $state.mult = $mult; $state.preset = $preset; $state.fg = $(if ($fgOn) { 'on' } else { 'off' })   # ETAPA 66: guarda junto o guide_seen
+        $state.console = $console; $state.mode = $chosenMode; $state.mult = $chosenMult; $state.preset = $preset; $state.fg = $(if ($fgOn) { 'on' } else { 'off' })   # ETAPA 66: guarda junto o guide_seen
         $state | ConvertTo-Json | Set-Content $stateFile -Encoding utf8
 
         $args_ = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$(Join-Path $bin 'launch.ps1')`"")

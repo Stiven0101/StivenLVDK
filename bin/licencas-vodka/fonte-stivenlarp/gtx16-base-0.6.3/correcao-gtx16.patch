@@ -1,0 +1,229 @@
+diff -ruN --strip-trailing-cr -x target -x .git vodka-063/crates/larp-gpu/src/rt.rs vodka-063-gtx/crates/larp-gpu/src/rt.rs
+--- vodka-063/crates/larp-gpu/src/rt.rs	2026-12-12 10:47:19.242569500 -0300
++++ vodka-063-gtx/crates/larp-gpu/src/rt.rs	2026-12-14 10:18:41.854812900 -0300
+@@ -197,7 +197,12 @@
+ 
+ static READY: OnceLock<Option<Ready>> = OnceLock::new();
+ 
+-/// `LARP_RT=off` keeps the DXR bindings valid with an empty TLAS.
++/// `LARP_RT=miss`: no program traces ([`larp_shader::emit::rt_miss`]).
++pub(crate) fn miss() -> bool {
++    larp_shader::emit::rt_miss()
++}
++
++/// `LARP_RT=off` keeps the DXR bindings valid with an empty TLAS; `miss` builds nothing either.
+ fn off() -> bool {
+     static OFF: OnceLock<bool> = OnceLock::new();
+     *OFF.get_or_init(|| {
+@@ -207,6 +212,10 @@
+                 tracing::info!("host ray tracing: LARP_RT=off, rays trace against an empty TLAS");
+                 true
+             }
++            "miss" => {
++                tracing::info!("host ray tracing: LARP_RT=miss, no program traces: every ray misses (cards below tier 1.1)");
++                true
++            }
+             "" | "hardware" => false,
+             value => {
+                 tracing::warn!(value, "host ray tracing: invalid LARP_RT, using hardware");
+diff -ruN --strip-trailing-cr -x target -x .git vodka-063/crates/larp-gpu/src/shader_replace.rs vodka-063-gtx/crates/larp-gpu/src/shader_replace.rs
+--- vodka-063/crates/larp-gpu/src/shader_replace.rs	2026-12-12 10:47:19.251166500 -0300
++++ vodka-063-gtx/crates/larp-gpu/src/shader_replace.rs	2026-12-14 10:18:15.433401100 -0300
+@@ -712,7 +712,9 @@
+ /// declares added to the interface. The file's path when it did.
+ pub fn apply(hash: &str, stage: &str, host: &mut HostShader) -> Option<&'static Path> {
+     let file = file(hash, stage)?;
+-    let with = match with_views(host, &file.views) {
++    // (`LARP_RT=miss`: the folder's programs trace nothing, so they bind no structure)
++    let miss = crate::rt::miss();
++    let with = match with_views(host, if miss { &[] } else { &file.views }) {
+         Ok(with) => with,
+         Err(why) => {
+             REFUSED.fetch_add(1, Relaxed);
+@@ -761,7 +763,7 @@
+     // (nor are the translation's meetings its)
+     host.lds_meetings = [0; 2];
+     REPLACED.fetch_add(1, Relaxed);
+-    if file.heap {
++    if file.heap && !miss {
+         let hash = ReplacementHash::parse(hash).expect("file validated the replacement hash");
+         let mut heap = HEAP.lock().unwrap_or_else(|e| e.into_inner());
+         if !heap.contains(&hash) {
+diff -ruN --strip-trailing-cr -x target -x .git vodka-063/crates/larp-shader/src/emit/lower.rs vodka-063-gtx/crates/larp-shader/src/emit/lower.rs
+--- vodka-063/crates/larp-shader/src/emit/lower.rs	2026-12-12 10:47:19.618081500 -0300
++++ vodka-063-gtx/crates/larp-shader/src/emit/lower.rs	2026-12-14 10:18:41.857316400 -0300
+@@ -27,6 +27,7 @@
+ /// Host ray queries in place of structure walks (`emit::sites`), a child module likewise.
+ #[path = "rayquery.rs"]
+ mod rayquery;
++pub use rayquery::rt_miss;
+ /// Typed buffer accesses that move 16-bit halves, a child module likewise.
+ #[path = "halves.rs"]
+ mod halves;
+diff -ruN --strip-trailing-cr -x target -x .git vodka-063/crates/larp-shader/src/emit/mod.rs vodka-063-gtx/crates/larp-shader/src/emit/mod.rs
+--- vodka-063/crates/larp-shader/src/emit/mod.rs	2026-12-12 10:47:19.619081700 -0300
++++ vodka-063-gtx/crates/larp-shader/src/emit/mod.rs	2026-12-14 10:18:41.855313300 -0300
+@@ -130,6 +130,7 @@
+ pub use sampler::StaticSampler;
+ pub use lower::{host_float_bits, host_max_wave, host_uses_wave32, set_host_max_wave, host_nvidia, set_host_nvidia};
+ pub use rect::rect_list_gs;
++pub use lower::rt_miss;
+ pub use shader::{
+     BYTES_IN_HEAP, CONSTANTS_IN_HEAP, CONSTANTS_REACH, MEMORY_FAULTS, MEMORY_PAGES, ROOT_CBV_SPACE, SAMPLER_SPACE, SLOT_FAULTS, SLOT_MEMORY, SHIFT_STRUCTURE, SLOT_SHIFTS, SLOT_STRIDES,
+     SLOT_STRIDES_COUNT, SLOT_TABLES, USER_DATA_SPACE, USER_GROUP_BASE, USER_MEMORY_BASE, USER_QUAD_MASK, USER_ZERO,
+diff -ruN --strip-trailing-cr -x target -x .git vodka-063/crates/larp-shader/src/emit/rayquery.rs vodka-063-gtx/crates/larp-shader/src/emit/rayquery.rs
+--- vodka-063/crates/larp-shader/src/emit/rayquery.rs	2026-12-12 10:47:19.620082800 -0300
++++ vodka-063-gtx/crates/larp-shader/src/emit/rayquery.rs	2026-12-14 10:18:15.431399300 -0300
+@@ -38,6 +38,15 @@
+ /// triangle-only traversal fast path.
+ const RAY_FLAG_SKIP_PROCEDURAL_PRIMITIVES: u32 = 0x200;
+ 
++/// `LARP_RT=miss`: every ray misses, in programs without a ray-query instruction or a
++/// structure binding, for cards below ray-tracing tier 1.1 (GeForce GTX 16: tier 1.0). The
++/// programs run and take their own miss path, where the host would drop their dispatches.
++/// Found and first written by EkaL (KittyX FPS) for StivenLVDK, GPL-3.0.
++pub fn rt_miss() -> bool {
++    static MISS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *MISS.get_or_init(|| std::env::var("LARP_RT").is_ok_and(|v| v.trim().eq_ignore_ascii_case("miss")))
++}
++
+ /// What [`Lower::ray_query`] gives.
+ struct Traced {
+     /// Whether it hit (false in lanes it does not run).
+@@ -117,6 +126,10 @@
+     /// The query of site `s` in the lanes `guard` lets through ([`Traced`]). Ends in a block
+     /// of its own (`self.cur`).
+     fn ray_query(&mut self, inst: &Inst, s: Synthetic, site: &sites::Site, guard: Option<V>) -> Result<Traced, Why> {
++        if rt_miss() {
++            let (hit, t) = (self.s.m.bool(false), self.s.m.f32(0));
++            return Ok(Traced { hit, t: site.needs_t().then_some(t) });
++        }
+         let Ray { handle, tmax, origin, direction, tmin, ray: _ } = self.site_ray(inst, s, site)?;
+         let (i1, i32t, f32t, void) = (self.s.t.i1, self.s.t.i32, self.s.t.f32, self.s.t.void);
+         let fls = self.s.m.bool(false);
+@@ -229,6 +242,9 @@
+     /// A site with a candidate body, at E: allocates its query and traces the ray in the
+     /// lanes of the guard whose ray is valid; diagnostics builds count them.
+     fn ray_trace(&mut self, inst: &Inst, b: usize, i: usize, s: Synthetic, site: &sites::Site) -> Result<(), Why> {
++        if rt_miss() {
++            return Ok(());
++        }
+         let guard = self.guard(b, i)?;
+         let Ray { handle, tmax, origin, direction, tmin, ray } = self.site_ray(inst, s, site)?;
+         let (i32t, void) = (self.s.t.i32, self.s.t.void);
+@@ -268,6 +284,12 @@
+     /// At the loop head: the proceed flag, 1 where the query has a candidate (in the lanes
+     /// that traced), else 0, in every lane; diagnostics builds count the candidates.
+     fn ray_proceed(&mut self, inst: &Inst, s: Synthetic) -> Result<(), Why> {
++        if rt_miss() {
++            // No candidate: the loop ends at its head.
++            let zero = self.s.m.i32(0);
++            self.write_placed(inst, s.proceed(), zero, None);
++            return Ok(());
++        }
+         let (rq, traced, _) = self.open_query(s)?;
+         let (i1, i32t) = (self.s.t.i1, self.s.t.i32);
+         let c = self.cur;
+@@ -333,6 +355,15 @@
+     /// At P', under the guard: the candidate registers and the candidate's field registers.
+     fn ray_candidate(&mut self, inst: &Inst, b: usize, i: usize, s: Synthetic, site: &sites::Site) -> Result<(), Why> {
+         let body = site.body.as_ref().ok_or("a candidate at a site without a body")?;
++        if rt_miss() {
++            let guard = self.guard(b, i)?;
++            let zero = self.s.m.i32(0);
++            let regs = body.candidates.iter().map(|&(reg, _)| Reg::V(reg)).chain(s.candidate_fields());
++            for reg in regs.collect::<Vec<_>>() {
++                self.write_placed(inst, reg, zero, guard);
++            }
++            return Ok(());
++        }
+         let (rq, _, _) = self.open_query(s)?;
+         let (i1, f32t) = (self.s.t.i1, self.s.t.f32);
+         let guard = self.guard(b, i)?;
+@@ -378,6 +409,9 @@
+     /// value, under J's guard; diagnostics builds count the commits.
+     fn ray_commit(&mut self, inst: &Inst, b: usize, i: usize, s: Synthetic, site: &sites::Site) -> Result<(), Why> {
+         let body = site.body.as_ref().ok_or("a commit at a site without a body")?;
++        if rt_miss() {
++            return Ok(());
++        }
+         let (rq, _, _) = self.open_query(s)?;
+         let void = self.s.t.void;
+         let guard = self.guard(b, i)?;
+@@ -409,6 +443,28 @@
+     /// committed hit, in lanes that traced; a miss elsewhere. Diagnostics builds count the
+     /// hits and keep samples of them.
+     fn ray_committed(&mut self, inst: &Inst, b: usize, i: usize, s: Synthetic, site: &sites::Site) -> Result<(), Why> {
++        if rt_miss() {
++            // As below where nothing was hit.
++            let guard = self.guard(b, i)?;
++            let zero = self.s.m.i32(0);
++            let mut out = Vec::new();
++            for &(reg, meaning) in site.outputs {
++                let v = match meaning {
++                    Meaning::Hit | Meaning::Instance | Meaning::Zero => zero,
++                    Meaning::CommittedTOrEntry | Meaning::HitKind | Meaning::BaryI | Meaning::BaryJ => {
++                        let entry = inst.read(Reg::V(reg)).ok_or("an unread output register")?;
++                        self.i32_of(entry)?
++                    }
++                    Meaning::T => return Err("an output the committed hit cannot give"),
++                };
++                out.push((Reg::V(reg), v));
++            }
++            out.extend(s.committed_fields().into_iter().map(|reg| (reg, zero)));
++            for (reg, v) in out {
++                self.write_placed(inst, reg, v, guard);
++            }
++            return Ok(());
++        }
+         let (rq, traced, ray) = self.open_query(s)?;
+         let (i1, i32t, f32t) = (self.s.t.i1, self.s.t.i32, self.s.t.f32);
+         let guard = self.guard(b, i)?;
+diff -ruN --strip-trailing-cr -x target -x .git vodka-063/crates/larp-shader/src/lib.rs vodka-063-gtx/crates/larp-shader/src/lib.rs
+--- vodka-063/crates/larp-shader/src/lib.rs	2026-12-12 10:47:19.641231400 -0300
++++ vodka-063-gtx/crates/larp-shader/src/lib.rs	2026-12-14 10:18:15.430898800 -0300
+@@ -104,6 +104,7 @@
+     "LARP_LOOP_REPORT",
+     "LARP_MESH_EDGE_FLAGS",
+     "LARP_MESH_EXACT",
++    "LARP_RT",
+     "LARP_SHADER_LOOP_LIMIT",
+     "LARP_SHADER_OPT",
+ ];
+diff -ruN --strip-trailing-cr -x target -x .git vodka-063/shaders/replace/gtx_no_rt.hlsli vodka-063-gtx/shaders/replace/gtx_no_rt.hlsli
+--- vodka-063/shaders/replace/gtx_no_rt.hlsli	1969-12-31 21:00:00.000000000 -0300
++++ vodka-063-gtx/shaders/replace/gtx_no_rt.hlsli	2026-12-14 10:18:41.885839500 -0300
+@@ -0,0 +1,33 @@
++// A ray query that never hits, for cards below ray-tracing tier 1.1 (LARP_RT=miss).
++// By EkaL (KittyX FPS) for StivenLVDK, GPL-3.0.
++#ifndef GTX_NO_RT_HLSLI
++#define GTX_NO_RT_HLSLI
++template<uint FLAGS>
++struct GtxNoRtQuery
++{
++    template<typename T>
++    void TraceRayInline(T s, uint f, uint m, RayDesc r) {}
++    bool Proceed() { return false; }
++    void Abort() {}
++    void CommitNonOpaqueTriangleHit() {}
++    uint CandidateType() { return 0u; }
++    float CandidateTriangleRayT() { return 0.0f; }
++    bool CandidateTriangleFrontFace() { return true; }
++    float2 CandidateTriangleBarycentrics() { return float2(0.0f, 0.0f); }
++    uint CandidateInstanceID() { return 0u; }
++    uint CandidateInstanceIndex() { return 0u; }
++    uint CandidateInstanceContributionToHitGroupIndex() { return 0u; }
++    uint CandidateGeometryIndex() { return 0u; }
++    uint CandidatePrimitiveIndex() { return 0u; }
++    uint CommittedStatus() { return 0u; } // COMMITTED_NOTHING
++    float CommittedRayT() { return 0.0f; }
++    bool CommittedTriangleFrontFace() { return true; }
++    float2 CommittedTriangleBarycentrics() { return float2(0.0f, 0.0f); }
++    uint CommittedInstanceID() { return 0u; }
++    uint CommittedInstanceIndex() { return 0u; }
++    uint CommittedInstanceContributionToHitGroupIndex() { return 0u; }
++    uint CommittedGeometryIndex() { return 0u; }
++    uint CommittedPrimitiveIndex() { return 0u; }
++    float3x4 CommittedObjectToWorld3x4() { return (float3x4)0; }
++};
++#endif

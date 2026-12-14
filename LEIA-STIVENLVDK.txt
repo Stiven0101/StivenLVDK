@@ -28,6 +28,7 @@ GERADORES DE QUADROS (no launcher)
                    Nas RTX 50 o launcher ja deixa esta opcao marcada.
   FSR 3 FG       - o gerador da AMD (FSR), 2x. Funciona em NVIDIA e AMD.
                    Nas GTX (sem suporte oficial) o launcher ja deixa esta opcao marcada.
+                   GTX serie 16 (1630, 1650, 1660): o jogo abre com um nucleo proprio, sem ray tracing (em teste).
   MVFG           - so aparece em placas AMD: o gerador do Larp, de 2x a 6x.
   XeSS FG        - so aparece em placas AMD: o gerador da Intel, 2x. RECOMENDADO nas placas AMD.
   Ligada (padrao, RECOMENDADO) / Desligada (no alto da Geracao de quadros): desliga qualquer gerador sem entrar no jogo. A sua escolha de
@@ -61,6 +62,11 @@ ATUALIZAR
   Feche o jogo e o launcher e copie o conteudo da pasta de dentro do zip para dentro da sua pasta,
   substituindo os arquivos. Seus saves, o cache e a pasta do jogo continuam.
 
+PRIMEIRA ABERTURA DA v3.9
+  Em NVIDIA os shaders sao compilados de novo, uma vez so. No nosso PC (RTX 3060, 16 GB de RAM), do zero, levou uns 49 minutos.
+  Pode haver duas etapas: uma no menu e outra ao entrar no mundo. A contagem comeca devagar e acelera no fim: nao feche o jogo.
+  Feche navegador e outros programas pesados antes: com pouca RAM livre, a compilacao fica bem mais lenta.
+
 PROBLEMAS
   O jogo grava logs\play.log a cada abertura: mande esse arquivo para quem for te ajudar.
 
@@ -80,8 +86,9 @@ CREDITOS
   larp-amd, por iceboerg00 - a base do nucleo para AMD, GPL-3.0-or-later: https://github.com/iceboerg00/larp-amd
                      O bin\larp-amd\larp.exe e o larp-amd 4.7.3 recompilado, com o MVFG e o visual do StivenLVDK (F9, F10 e controle).
   VODKA, por skuza - o nucleo para NVIDIA, GPL-3.0-or-later: https://github.com/skuza-oss/vodka
-                     O StivenLVDK usa o VODKA v0.6.3 recompilado, com o 6x e a traducao para portugues.
+                     O StivenLVDK usa o VODKA v0.7.1 recompilado (GTX serie 16: v0.6.3), com o 6x e a traducao para portugues.
                      O codigo dessas mudancas esta em bin\licencas-vodka\fonte-stivenlarp\.
+  EkaL (KittyX FPS) - a correcao de luz e sombras para GTX serie 16 (bin\vodka-gtx16.exe e bin\shader-replace-gtx16).
   MFG Super Motion (dlssg_sm86) - sdli1995, licenca MIT (bin\sm86\licencas\).
   Intel XeSS Frame Generation - Intel Corporation (licenca em bin\larp-amd\xess\).
   NVIDIA Streamline e DLSS - NVIDIA.

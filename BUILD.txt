@@ -1,15 +1,18 @@
-StivenLVDK v3.8 - Windows (NVIDIA RTX 20/30/40/50; AMD experimental)
+StivenLVDK v3.9 - Windows (NVIDIA RTX 20/30/40/50; GTX serie 16 em teste; AMD experimental)
 
-Nucleo NVIDIA: bin\vodka.exe = VODKA v0.6.3 (skuza, GPL-3.0) compilado pelo StivenLVDK.
-  Fonte original: https://github.com/skuza-oss/vodka  (commit b41937665944205050d39aca516887a53b2796c9)
-  Mudancas do StivenLVDK: bin\licencas-vodka\fonte-stivenlarp\ (stivenlarp-6x-ptbr.patch + pt.rs + look.rs)
+Nucleo NVIDIA: bin\vodka.exe = VODKA v0.7.1 (skuza, GPL-3.0) compilado pelo StivenLVDK.
+  Fonte original: https://github.com/skuza-oss/vodka  (tag v0.7.1, commit 0585b4086b34)
+  Mudancas do StivenLVDK: bin\licencas-vodka\fonte-stivenlarp\ (stivenlarp-6x-ptbr.patch)
     - geracao de quadros liberada ate 6x (o VODKA oficial vai ate 4x);
     - menu F10, painel F9 e aviso de compilacao em portugues;
     - titulo da janela "StivenLVDK"; painel F9 com o FPS da geracao de quadros em destaque;
     - controle: teclas virtuais do controle ignoradas no teclado, controle ligado com prioridade nos botoes e cursor escondido;
     - menu F10 com o visual novo do Larp v1.2.4 (look.rs + passe de mistura do overlay, GPL; github.com/larpcity/larp);
     - resolucao no menu F10 e no settings.ini, de 1280x720 a 3840x2400 (o VODKA oficial so aceita LARP_RESOLUTION).
-  Nada de qualidade de imagem foi alterado. Os shaders de bin\shader-replace sao os oficiais do VODKA v0.5.5. O 6697dff15287e544 (luz volumetrica) saiu: o VODKA o retirou na v0.6.1 (blocos brancos e rosa nas boates).
+  Nada de qualidade de imagem foi alterado. Os shaders de bin\shader-replace saem do codigo do VODKA v0.7.1.
+  bin\vodka-gtx16.exe + bin\shader-replace-gtx16 = nucleo VODKA v0.6.3 (commit b41937665944), so para GTX serie 16 (EM TESTE): com LARP_RT=miss nenhum raio e
+    tracado, porque essas placas nao tem o ray tracing 1.1. Correcao achada e escrita por EkaL (KittyX FPS). Codigo completo em
+    bin\licencas-vodka\fonte-stivenlarp\gtx16-base-0.6.3\ (stivenlarp-6x-ptbr.patch + pt.rs + look.rs, depois correcao-gtx16.patch; shaders: shaders-gtx.mjs).
   Compilado com Rust 1.98.1, RUSTFLAGS=-C target-cpu=x86-64-v3 (CPU com AVX2), LTO fat, 1 codegen unit.
 
 Nucleo AMD (experimental): bin\larp-amd\larp.exe = larp-amd 4.7.3, por iceboerg00 (fork do Larp, GPL-3.0-or-later), compilado pelo StivenLVDK.

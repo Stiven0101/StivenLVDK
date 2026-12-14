@@ -11,7 +11,7 @@
 Feito para RTX séries 2000/3000/4000/5000, com suporte experimental a placas AMD. Traz um launcher próprio, em preto e rosa, onde você escolhe o gerador de quadros, o multiplicador e o console, e ajusta todas as opções gráficas antes de jogar.
 
 > [!WARNING]
-> **O suporte a placas AMD é experimental.** O launcher detecta a placa sozinho: NVIDIA abre o núcleo VODKA, AMD abre o núcleo do Larp. Desde a v3.8 esse núcleo é o larp-amd 4.7.3. Ainda não testamos numa AMD de verdade, e há relatos de crashes em algumas placas. Placas Intel não são suportadas. Placas GTX não têm suporte oficial: o launcher avisa e deixa marcado o FSR 3 FG em 2x para quem quiser tentar.
+> **O suporte a placas AMD é experimental.** O launcher detecta a placa sozinho: NVIDIA abre o núcleo VODKA, AMD abre o núcleo do Larp. Desde a v3.8 esse núcleo é o larp-amd 4.7.3. Ainda não testamos numa AMD de verdade, e há relatos de crashes em algumas placas. Placas Intel não são suportadas. Placas GTX não têm suporte oficial: o launcher avisa e deixa marcado o FSR 3 FG em 2x para quem quiser tentar. Desde a v3.9, a GTX série 16 (1630, 1650 e 1660) abre com um núcleo próprio, com correção de luz e sombras, **em teste**.
 
 > **Não inclui arquivos do jogo.** Você precisa da sua própria pasta do jogo (a que tem `game_scarlett_master.exe`).
 
@@ -20,7 +20,7 @@ Feito para RTX séries 2000/3000/4000/5000, com suporte experimental a placas AM
 1. Extraia o `StivenLVDK-vX.Y.zip` em qualquer pasta.
 2. Abra **`StivenLVDK Launcher.exe`**. Na primeira vez ele pede a pasta do jogo.
 3. Escolha o gerador de quadros, o multiplicador e Series S ou X, e clique em **JOGAR**.
-4. Na primeira abertura o jogo compila os shaders ("Compilando pipelines"). Essa vez demora e engasga mais; depois fica normal.
+4. Na primeira abertura o jogo compila os shaders ("Compilando pipelines"). Essa vez demora (pode passar de 40 minutos, conforme o PC e a RAM livre) e engasga mais; depois fica normal.
 
 Dentro do jogo: **F10** abre as configurações (em português) e **F9** mostra FPS e memória.
 
@@ -28,7 +28,7 @@ O F10 tem o visual novo do Larp: **Q / E** trocam de aba, **Enter** escolhe, **E
 
 ### Atualizar da versão anterior
 
-Baixe o **`StivenLVDK-update-vX.Y.zip`**, feche o jogo e o launcher, e copie o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta, substituindo os arquivos. Saves e configurações continuam. Vindo de uma versão mais antiga? Aplique antes os updates das versões que faltam, em ordem, ou baixe o pacote completo.
+Baixe o **`StivenLVDK-update-vX.Y.zip`**, feche o jogo e o launcher, e copie o conteúdo da pasta `copie-para-dentro-da-StivenLarp` para dentro da sua pasta, substituindo os arquivos. Saves e configurações continuam. O update serve a partir da v3.1. Vindo de uma versão mais antiga? Baixe o pacote completo.
 
 ### Atualizar da StivenLarp v1.x
 
@@ -77,7 +77,8 @@ No launcher, a aba **Gráficos Avançados** traz as mesmas opções gráficas do
 - Launcher gráfico (`bin/launcher.ps1`), aberto por `StivenLVDK Launcher.exe` (fonte em `bin/assets/launcher-exe.cs`).
 - `bin/placa.ps1`: descobre se a placa é NVIDIA ou AMD pelo código do fabricante.
 - `bin/launch.ps1`: abre o `vodka.exe` (NVIDIA) ou o `larp-amd/larp.exe` (AMD) com o gerador escolhido e o tema rosa do menu.
-- `bin/vodka.exe` (na Release): o [VODKA v0.6.3](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português, o visual novo do F10 portado do Larp e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
+- `bin/vodka.exe` (na Release): o [VODKA v0.7.1](https://github.com/skuza-oss/vodka) compilado pelo StivenLVDK. As mudanças (6x, menus em português, o visual novo do F10 portado do Larp e o título da janela) estão em `bin/licencas-vodka/fonte-stivenlarp/`, e a receita da compilação em `BUILD.txt`. Nada de qualidade de imagem foi alterado.
+- `bin/vodka-gtx16.exe` (na Release): o VODKA v0.6.3 com a correção do EkaL (KittyX FPS) para GTX série 16. Código em `bin/licencas-vodka/fonte-stivenlarp/gtx16-base-0.6.3/`.
 - `bin/larp-amd/larp.exe` (na Release): o [larp-amd 4.7.3](https://github.com/iceboerg00/larp-amd), de iceboerg00, recompilado com o MVFG, o visual e os ajustes do StivenLVDK (`bin/larp-amd/stivenlvdk-larp.patch`). Não é uma build oficial do larp-amd nem do LarpCity.
 - Configurações otimizadas em `data/7952987A/settings.ini`, e "Restaurar padrão" no launcher para voltar a elas.
 
@@ -88,6 +89,7 @@ Feito por **Stiven Melo**, fã da franquia Grand Theft Auto desde 2006.
 - **VODKA**, de skuza, código aberto (GPL-3.0): <https://github.com/skuza-oss/vodka>
 - **Larp (LarpCity)**, o projeto que deu origem a tudo, código aberto (GPL-3.0-or-later): <https://github.com/larpcity/larp>
 - **larp-amd**, de iceboerg00, a base do núcleo para AMD, código aberto (GPL-3.0-or-later): <https://github.com/iceboerg00/larp-amd>
+- **EkaL (KittyX FPS)**, a correção de luz e sombras para GTX série 16.
 - **MFG Super Motion / dlssg_sm86**, de sdli1995, licença MIT (`bin/sm86/licencas/`).
 - **VI-Ultrawide**, de outcome, incluído no VODKA.
 - **NVIDIA Streamline e DLSS**, da NVIDIA. **AMD FidelityFX (FSR)**, da AMD. **Intel XeSS Frame Generation**, da Intel (licença em `bin/larp-amd/xess/`).
